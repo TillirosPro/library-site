@@ -1,0 +1,5604 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Κατάλογος Διαθέσιμων Βιβλίων</title>
+  <meta name="description" content="Αναζητήσιμος κατάλογος διαθέσιμων βιβλίων.">
+  <style>
+    :root {
+      --bg: #f8f6f0;
+      --panel: #ffffff;
+      --text: #211b14;
+      --muted: #6f675c;
+      --accent: #71543b;
+      --accent-2: #8f765d;
+      --line: #e7dfd4;
+      --chip: #f0e8dc;
+      --ok: #18794e;
+      --shadow: 0 18px 50px rgba(63, 45, 29, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(143, 118, 93, .14), transparent 32rem),
+        linear-gradient(180deg, #fffaf1 0%, var(--bg) 44%, #f4efe7 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 52px 0 26px;
+    }
+
+    .hero {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(231, 223, 212, .92);
+      border-radius: 30px;
+      padding: clamp(24px, 4vw, 42px);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 4.7rem);
+      line-height: .98;
+      margin: 0 0 16px;
+      letter-spacing: -0.055em;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      line-height: 1.65;
+      max-width: 760px;
+      margin: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      letter-spacing: -.04em;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: 18px 0 22px;
+      padding: 14px;
+      background: rgba(248, 246, 240, .86);
+      border: 1px solid rgba(231, 223, 212, .92);
+      border-radius: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(63, 45, 29, 0.08);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input, select, button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      min-height: 48px;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(143, 118, 93, .16);
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 750;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      background: #efe6da;
+      color: var(--accent);
+      border: 1px solid #dfd3c3;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .95rem;
+      padding: 10px 4px 0;
+    }
+
+    .toggle input {
+      width: auto;
+      min-height: auto;
+      transform: translateY(1px);
+    }
+
+    .summary-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .92rem;
+    }
+
+    .chip strong {
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-bottom: 42px;
+    }
+
+    .card {
+      background: rgba(255,255,255,.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(63, 45, 29, .07);
+      display: flex;
+      flex-direction: column;
+      min-height: 230px;
+    }
+
+    .card.empty-title {
+      display: none;
+      opacity: .78;
+    }
+
+    body.show-empty .card.empty-title {
+      display: flex;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .code {
+      flex: 0 0 auto;
+      background: var(--chip);
+      color: var(--accent);
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: .82rem;
+      padding: 7px 10px;
+      max-width: 130px;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      color: var(--ok);
+      font-weight: 800;
+      font-size: .86rem;
+      padding-top: 6px;
+    }
+
+    .title {
+      font-size: 1.13rem;
+      line-height: 1.35;
+      font-weight: 850;
+      letter-spacing: -.015em;
+      margin: 0 0 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .title.missing {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .meta {
+      display: grid;
+      gap: 9px;
+      margin-top: auto;
+      color: var(--muted);
+      font-size: .94rem;
+      line-height: 1.42;
+    }
+
+    .meta div {
+      border-top: 1px dashed var(--line);
+      padding-top: 9px;
+    }
+
+    .meta b {
+      color: var(--text);
+      display: block;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 2px;
+    }
+
+    .category {
+      margin-top: 14px;
+      color: var(--accent);
+      font-size: .84rem;
+      font-weight: 750;
+      background: #fbf6ee;
+      border: 1px solid #eee3d5;
+      border-radius: 14px;
+      padding: 9px 10px;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 48px 20px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: .9rem;
+      padding: 20px 0 36px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { position: static; }
+    }
+
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 22px, 1180px); }
+      header { padding-top: 24px; }
+      .hero { border-radius: 22px; padding: 22px; }
+      .stats { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar, .chip-row, footer { display: none; }
+      .grid { display: block; }
+      .card {
+        break-inside: avoid;
+        box-shadow: none;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <section class="hero">
+        <div class="eyebrow">Βιβλιοθήκη</div>
+        <h1>Κατάλογος διαθέσιμων βιβλίων</h1>
+        <p class="lead">
+          Αναζήτησε βιβλία με βάση τίτλο, συγγραφέα, εκδόσεις, ταξινομικό κωδικό ή κατηγορία.
+          Τα δεδομένα προέρχονται από το αρχείο Excel της βιβλιοθήκης.
+        </p>
+        <div class="stats" aria-label="Στατιστικά καταλόγου">
+          <div class="stat"><strong id="statRecords">—</strong><span>εγγραφές διαθέσιμων τεκμηρίων</span></div>
+          <div class="stat"><strong id="statTitles">—</strong><span>εγγραφές με τίτλο</span></div>
+          <div class="stat"><strong id="statUnique">—</strong><span>μοναδικοί τίτλοι</span></div>
+          <div class="stat"><strong id="statCategories">—</strong><span>κατηγορίες</span></div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="toolbar" aria-label="Φίλτρα αναζήτησης">
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Αναζήτηση βιβλίου, συγγραφέα, εκδόσεων ή κωδικού..." autocomplete="off">
+        <select id="categoryFilter" aria-label="Κατηγορία">
+          <option value="">Όλες οι κατηγορίες</option>
+        </select>
+        <button id="downloadCsv" type="button">Λήψη CSV</button>
+        <button id="clearFilters" type="button" class="secondary">Καθαρισμός</button>
+      </div>
+      <label class="toggle">
+        <input id="showMissingTitles" type="checkbox">
+        Εμφάνιση εγγραφών που στο Excel έχουν μόνο ταξινομικό κωδικό
+      </label>
+      <div class="summary-line">
+        <span id="resultCount">—</span>
+        <span>Τελευταία ενημέρωση σελίδας: 05/07/2026</span>
+      </div>
+    </section>
+
+    <section class="chip-row" id="categoryChips" aria-label="Κατηγορίες"></section>
+    <section class="grid" id="bookGrid" aria-label="Λίστα βιβλίων"></section>
+    <section class="empty-state" id="emptyState">
+      <h2>Δεν βρέθηκαν βιβλία</h2>
+      <p>Δοκίμασε άλλη λέξη-κλειδί ή καθάρισε τα φίλτρα.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Σημείωση: το αρχείο Excel δεν περιείχε ξεχωριστή στήλη δανεισμού/διαθεσιμότητας, οπότε η σελίδα εμφανίζει ως «διαθέσιμα» όλα τα τεκμήρια που υπάρχουν στον κατάλογο.
+    </div>
+  </footer>
+
+  <script>
+    const BOOKS = [
+  {
+    "row": 4,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "10 Κύπριοι Άγιοι Γέροντες του 20ου αιώνα",
+    "author": "Κλείτος Ιωαννίδης",
+    "publisher": "",
+    "code": "ΒΑ.1",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 5,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αγία Ελένη",
+    "author": "",
+    "publisher": "Η Ζωή",
+    "code": "ΒΑ.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 6,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αγία Φωτεινή η Σαμαρείτισσα",
+    "author": "Λάζαρος Τσακιρίδη",
+    "publisher": "Τέρτιος",
+    "code": "ΒΑ.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 7,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιοι Βασιλομάρτυρες Ρομάνωφ: Όσα δεν μπόρεσε να κρύψει η σιωπή",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "publisher": "ΑΘΩΣ",
+    "code": "ΒΑ.4",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 8,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιοι Βασιλομάρτυρες Ρομάνωφ: Όσα δεν μπόρεσε να κρύψει η σιωπή",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "publisher": "ΑΘΩΣ",
+    "code": "ΒΑ.4.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 9,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος του Αγίου και Θαυματουργού Σπυρίδωνος Επισκόπου Τριμυθούντος",
+    "author": "Ιερά Μητρόπολις Τριμυθούντος",
+    "publisher": "Έκδοσις Ιεράς Μητροπόλεως Τριμυθούντος",
+    "code": "ΒΑ.5",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 10,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος του Αγίου και Θαυματουργού Σπυρίδωνος Επισκόπου Τριμυθούντος",
+    "author": "Ιερά Μητρόπολις Τριμυθούντος",
+    "publisher": "Έκδοσις Ιεράς Μητροπόλεως Τριμυθούντος",
+    "code": "ΒΑ.5.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 11,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Ιάκωβος Τσαλίκης",
+    "author": "Στυλιανός Παπαδόπουλος",
+    "publisher": "Παρουσία",
+    "code": "ΒΑ.6",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 12,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Ιωάννης ο Ελεήμων: Ο Πολιούχος της Μητροπόλεως Λεμεσού",
+    "author": "Αρχιμανδρίτης Φώτιος Ιωακείμ/ Γιώργος Χρ. Κυθραιώτης",
+    "publisher": "Ιερά Μητρόπολις Λεμεσού",
+    "code": "ΒΑ.7",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 13,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Ιωάννης ο Ελεήμων: Ο Πολιούχος της Μητροπόλεως Λεμεσού",
+    "author": "Αρχιμανδρίτης Φώτιος Ιωακείμ/ Γιώργος Χρ. Κυθραιώτης",
+    "publisher": "Ιερά Μητρόπολις Λεμεσού",
+    "code": "ΒΑ.7.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 14,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Ιωάννης ο Ελεήμων: Ο Πολιούχος της Μητροπόλεως Λεμεσού",
+    "author": "Αρχιμανδρίτης Φώτιος Ιωακείμ/ Γιώργος Χρ. Κυθραιώτης",
+    "publisher": "Ιερά Μητρόπολις Λεμεσού",
+    "code": "ΒΑ.7.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 15,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Νικόδημος ο Αγιορείτης",
+    "author": "Π.Μ. Σωτήρχου",
+    "publisher": "ΑΣΤΗΡ",
+    "code": "ΒΑ.8",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 16,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Σπυρίδωνας ο Θαυματουργός: Η ζωή και τα θαύματά του",
+    "author": "Στέφανος Αγγελίδης",
+    "publisher": "Power Publishing",
+    "code": "ΒΑ.9",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 17,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Απόστολος Βαρνάβας",
+    "author": "Εκκλησία Κύπρου",
+    "publisher": "Εκκλησία Κύπρου",
+    "code": "ΒΑ.10",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 18,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Απόστολος Βαρνάβας",
+    "author": "Εκκλησία Κύπρου",
+    "publisher": "Εκκλησία Κύπρου",
+    "code": "ΒΑ.10.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 19,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αρχιεπίσκοπος Κύπρου Κυπριανός",
+    "author": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.11",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 20,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αρχιεπίσκοπος Κύπρου Κυπριανός (Επιστημονικός τόμος)",
+    "author": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.12",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 21,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αρχιεπίσκοπος Λουκάς: Ένας Άγιος ποιμένας και γιατρός χειρουργός",
+    "author": "Μητροπολίτης Αργολίδος Νεκτάριος",
+    "publisher": "Πορφύρα",
+    "code": "ΒΑ.13",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 22,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αρχιεπίσκοπος Λουκάς: Ένας Άγιος ποιμένας και γιατρός χειρουργός",
+    "author": "Μητροπολίτης Αργολίδος Νεκτάριος",
+    "publisher": "Πορφύρα",
+    "code": "ΒΑ.13.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 23,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Γέροντας Ιωσήφ Ησυχαστής",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "publisher": "Άθως",
+    "code": "ΒΑ.14",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 24,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Γέροντας Ιωσήφ Ησυχαστής",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "publisher": "Άθως",
+    "code": "ΒΑ.14.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 25,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αυτός ο Μέγας Άγιος Νικόδημος ο Αγιορείτης",
+    "author": "Π. Μ. Σωτήρχου",
+    "publisher": "ΑΣΤΗΡ",
+    "code": "ΒΑ.15",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 26,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αφιέρωμα εις στον Όσιο Γέροντα Ιωσήφ τον Ησυχαστήν",
+    "author": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.16",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 27,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αφιέρωμα εις στον Όσιο Γέροντα Ιωσήφ τον Ησυχαστήν",
+    "author": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.16.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 28,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αφιέρωμα εις στον Όσιο Γέροντα Ιωσήφ τον Ησυχαστήν",
+    "author": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.16.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 29,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αθανάσιος Γρηγοριάτης",
+    "author": "Αρχιμανδρίτου Χερουβείμ",
+    "publisher": "Ιερά Μονή Παρακλείτου",
+    "code": "ΒΑ.17",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 30,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος και πολιτεία της ασκήτριας Αναστασίας της Ιεράς Μονής «Κυρά των Αγγέλων» Κέρκυρας (1910-1979)",
+    "author": "Ιερομόναχος Δημήτριος Καββαδίας",
+    "publisher": "Ορθόδοξος Κυψέλη",
+    "code": "ΒΑ.18",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 31,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος και πολιτεία του Αγίου Αλεξίου",
+    "author": "",
+    "publisher": "Μεγίστης Λαύρας",
+    "code": "ΒΑ.19",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 32,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος και πολιτεία των αγίων πατέρων ημών Σάββα και Συμεών κτιτόρων της Ιερά Μονή Χιλανδαρίου",
+    "author": "Αγ. Ιουστίνος Πόποβιτς",
+    "publisher": "Περιβόλι της Παναγίας",
+    "code": "ΒΑ.20",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 33,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος του Αγίου Ιωάννου του Ελεήμονος",
+    "author": "Αγίου Λεοντίου Επισκόπου Νεαπόλεως Κύπρου",
+    "publisher": "Ιερά μητρόπολη Λεμεσού",
+    "code": "ΒΑ.21",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 34,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος-Μαρτύριο Αγίου Δομετίου του Πέρσου",
+    "author": "",
+    "publisher": "Ιερός Ναός «Αγίου Γεωργίου» Αγίου Δομετίου",
+    "code": "ΒΑ.22",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 35,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Γέροντας Εφραίμ Κατουνακιώτης",
+    "author": "",
+    "publisher": "Ιερόν Ησυχαστήριον «Άγιος Εφραίμ»",
+    "code": "ΒΑ.23",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 36,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Γερόντισσα Μακαρία. Η μητέρα της Ψυχής μου.",
+    "author": "Γεωργία Ζαμπετάκη",
+    "publisher": "",
+    "code": "ΒΑ.24",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 37,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Γέρων Ιωσήφ Ησυχαστής",
+    "author": "Γέροντας Ιωσήφ Βατοπαιδινός",
+    "publisher": "«Ευαγγελισμός της Θεοτόκου» Νέα Σκήτη",
+    "code": "ΒΑ.25",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 38,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Γέρων Χαρίτων Μαυρομάτης",
+    "author": "Αρχιμανδρίτη Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΒΑ.26",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 39,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ένας ασκητής επίσκοπος-Άγιος Νήφων επίσκοπος Κωνσταντιανής (ελεύθερη μετάφραση από βυζαντινό χειρόγραφο)",
+    "author": "Αρχιμανδρίτη Χριστόδουλος",
+    "publisher": "Ιερά Μονή Παρακλήτου",
+    "code": "ΒΑ.27",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 40,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ένας ασκητής επίσκοπος-Άγιος Νήφων επίσκοπος Κωνσταντιανής (ελεύθερη μετάφραση από βυζαντινό χειρόγραφο)",
+    "author": "Αρχιμανδρίτη Χριστόδουλος",
+    "publisher": "Ιερά Μονή Παρακλήτου",
+    "code": "ΒΑ.27.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 41,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Εχθρός του λαού: Η σταυρική πορεία του Αγίου Νεομάρτυρα π. Παύλου Ασίμωφ (1891-1937)",
+    "author": "Γεωργίου Π. Ασίμωφ",
+    "publisher": "Αρχονταρίκι",
+    "code": "ΒΑ.28",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 42,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η Αγία γερόντισσα Ματρώνα η αόμματη. Ο όγδοος στύλος της Ρωσίας",
+    "author": "",
+    "publisher": "Ιερά Καλύβη Αγίου Χαραλάμπους",
+    "code": "ΒΑ.29",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 43,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η Αγία Ματρώνα της Μόσχας: Βίος και Θαύματα",
+    "author": "Ιερομόναχος Δορυμέδων",
+    "publisher": "",
+    "code": "ΒΑ.30",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 44,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η Αγία Νεομάρτυς Μεγάλη Δούκισσα της",
+    "author": "Λιούμπωφ Μίλλαρ",
+    "publisher": "Άγιος Σεραφείμ του",
+    "code": "ΒΑ.31",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 45,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ρωσσίας Ελισάβετ Θεοδώροβνα Ρομάνοβα",
+    "author": "",
+    "publisher": "Σαρώφ",
+    "code": "",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 46,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η αρχόντισσα του Βυζαντίου (Η Αγία Ολυμπιάδα)",
+    "author": "Μοναχή Ολυμπιάδα Ντίτορα",
+    "publisher": "Ιερά Μονή Αγ.",
+    "code": "ΒΑ.32",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 47,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η ασκητική της αγάπης: Γερόντισσα Γαβριηλία (1897-1992)",
+    "author": "Γερόντισσα Γαβριηλία",
+    "publisher": "Επτάλοφος",
+    "code": "ΒΑ.33",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 48,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η ασκητική της αγάπης: Γερόντισσα Γαβριηλία (1897-1992)",
+    "author": "Γερόντισσα Γαβριηλία",
+    "publisher": "Πορφύρα",
+    "code": "ΒΑ.33.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 49,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η ζωή και οι αγώνες του Γέροντος Κλεόπα: Ρουμάνου Ησυχαστού και Διδασκάλου",
+    "author": "Αρχιμανδρίτης Ιωαννίκιος Μπαλάν",
+    "publisher": "Ορθόδοξος Κυψέλη",
+    "code": "ΒΑ.34",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 50,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η μακαριστή Γερόντισσα Χαριθέα",
+    "author": "Ιερά Μονή Αγίου Ηρακλειδίου",
+    "publisher": "Ιερά Μονή Αγίου Ηρακλειδίου",
+    "code": "ΒΑ.35",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 51,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η μακαριστή Γερόντισσα Χαριθέα",
+    "author": "Ιερά Μονή Αγίου Ηρακλειδίου",
+    "publisher": "Ιερά Μονή Αγίου Ηρακλειδίου",
+    "code": "ΒΑ.35.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 52,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η μακαριστή Γερόντισσα Χαριθέα",
+    "author": "Ιερά Μονή Αγίου Ηρακλειδίου",
+    "publisher": "Ιερά Μονή Αγίου Ηρακλειδίου",
+    "code": "ΒΑ.35.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 53,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Η Μορφή ενός Αγίου–Ιωάννης ο Ρώσσος",
+    "author": "Ελένη Καριτά",
+    "publisher": "",
+    "code": "ΒΑ.36",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 54,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ιερομόναχος Χαράλαμπος Διονυσιάτης: Ο διδάσκαλος της νοεράς προσευχής",
+    "author": "Ιωσήφ Μ.Δ.",
+    "publisher": "ΛΥΔΙΑ",
+    "code": "ΒΑ.37",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 55,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ιωσήφ Βατοπεδινός Οι μεγάλες Προφητείες (Βίος, Θαύματα, Διδαχές, Προφητείες)",
+    "author": "",
+    "publisher": "Καλοκάθη",
+    "code": "ΒΑ.38",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 56,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Καρπασία Χερσόνησος Αγίων",
+    "author": "Ιερά Επισκοπή Καρπασίας",
+    "publisher": "",
+    "code": "ΒΑ.39",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 57,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Καρπασία Χερσόνησος Αγίων",
+    "author": "Ιερά Επισκοπή Καρπασίας",
+    "publisher": "",
+    "code": "ΒΑ.39.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 58,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Καρπασία. Χερσόνησος Αγίων",
+    "author": "Γεώργιος- Χριστίνα Κάκκουρα",
+    "publisher": "Επισκοπή Καρπασίας",
+    "code": "ΒΑ.39.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 59,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος και Πολιτεία του εν αγίοις πατρός ημών Τύχωνος επισκόπου Αμαθούντος της Κύπρου, του θαυματουργού",
+    "author": "Ιερά Μητρόπολις Λεμεσού",
+    "publisher": "Ιεράς Μητροπόλεως Λεμεσού",
+    "code": "ΒΑ.40",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 60,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Λογγοβαρδίτικες φιλόθεες μορφές",
+    "author": "Αρχιμανδρίτη Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΒΑ.41",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 61,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Λογγοβαρδίτικες φιλόθεες μορφές",
+    "author": "Αρχιμανδρίτη Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΒΑ.41.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 62,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σύγχρονοι γέροντες 7: Γέρων Αμφιλόχιος Μάκρης- της Πάτμου (1889-1970)",
+    "author": "Ευάγγελος Π. Λέκκος",
+    "publisher": "Σαΐτης",
+    "code": "ΒΑ.42",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 63,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Μνήμες από τη ζωή ενός Αγγέλου",
+    "author": "Θεοδώρα Καππαή Καραδενζαλή",
+    "publisher": "",
+    "code": "ΒΑ.43",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 64,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Μοναχή Χριστονύμφη",
+    "author": "Ιωσήφ Μ.Δ.",
+    "publisher": "",
+    "code": "ΒΑ.44",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 65,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Νέον Μαρτυρολόγιον",
+    "author": "Αγίου Νικοδήμου Αγιορείτου",
+    "publisher": "ΑΣΤΗΡ",
+    "code": "ΒΑ.45",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 66,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Αρσένιος ο Καππαδόκης",
+    "author": "Άγιος Παΐσιος Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον «Ευαγγελιστής Ιωάννης ο Θεολόγος»",
+    "code": "ΒΑ.46",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 67,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Αρσένιος ο Καππαδόκης",
+    "author": "Άγιος Παΐσιος Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον «Ευαγγελιστής Ιωάννης ο Θεολόγος»",
+    "code": "ΒΑ.46.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 68,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Γίγαντας",
+    "author": "Ιωσήφ Δ. Αγαπητού",
+    "publisher": "",
+    "code": "ΒΑ.47",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 69,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Γουρρίας (Καρπόβ). Αρχιεπίσκοπος Ταυρίδας",
+    "author": "Βασίλειος Μαρουσιάκ",
+    "publisher": "Αρχονταρίκι",
+    "code": "ΒΑ.48",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 70,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Παΐσιος ο Αγιορείτης",
+    "author": "Ιερόν Ησυχαστήριον \"Ευαγγελιστής Ιωάννης ο Θεολόγος\"",
+    "publisher": "Ιερόν Ησυχαστήριον \"Ευαγγελιστής Ιωάννης ο Θεολόγος\"",
+    "code": "ΒΑ.49",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 71,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Παΐσιος ο Αγιορείτης",
+    "author": "Ιερόν Ησυχαστήριον \"Ευαγγελιστής Ιωάννης ο Θεολόγος\"",
+    "publisher": "Ιερόν Ησυχαστήριον \"Ευαγγελιστής Ιωάννης ο Θεολόγος\"",
+    "code": "ΒΑ.49.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 72,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Πορφύριος ο Καυσοκαλυβίτης",
+    "author": "Αφροδίτη Ροδοσθένους",
+    "publisher": "Άγιος Αρσένιος",
+    "code": "ΒΑ.50",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 73,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Σιλουανός ο Αθωνίτης (1866-1938)",
+    "author": "Άγιος Σωφρόνιος ο Αθωνίτης",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΒΑ.51",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 74,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Σπυρίδωνας",
+    "author": "Κώστας Χρ. Τζώρτζης",
+    "publisher": "",
+    "code": "ΒΑ.52",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 75,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Συμεών ο διά Χριστόν σαλός",
+    "author": "Λεοντίου Νεαπόλεως",
+    "publisher": "Το περιβόλι της Παναγίας",
+    "code": "ΒΑ.53",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 76,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίοι Αθωνιτών του ΙΘ' αιώνος Τόμος Α'",
+    "author": "Ιερομόναχος Αντώνιος",
+    "publisher": "Ιερού Μετοχίου Ευαγγελισμού της Θεοτόκου",
+    "code": "ΒΑ.54",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 77,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος της Αγάπης",
+    "author": "Γεώργιος Μελέτης",
+    "publisher": "Η Ζωή",
+    "code": "ΒΑ.55",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 78,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Παϊσιος: ως νέος & βοηθώντας νέους",
+    "author": "",
+    "publisher": "Ενωμένη Ρωμηοσύνη",
+    "code": "ΒΑ.56",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 79,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Παϊσιος: ως νέος & βοηθώντας νέους",
+    "author": "",
+    "publisher": "Ενωμένη Ρωμηοσύνη",
+    "code": "ΒΑ.56.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 80,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Παϊσιος: ως νέος & βοηθώντας νέους",
+    "author": "",
+    "publisher": "Ενωμένη Ρωμηοσύνη",
+    "code": "ΒΑ.56.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 81,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Παϊσιος: ως νέος & βοηθώντας νέους",
+    "author": "",
+    "publisher": "Ενωμένη Ρωμηοσύνη",
+    "code": "ΒΑ.56.4",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 82,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Τυχικός. Βίος και παρακλητικός κανών",
+    "author": "Αθανάσιος Σιμωνοπετρίτης",
+    "publisher": "Μητρόπολη Λεμεσού",
+    "code": "ΒΑ.57",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 83,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος των δακρύων (Όσιος Εφραίμ ο Σύρος)",
+    "author": "Ηγουμένη Ιερά Μονή Οσίου Εφραίμ του Σύρου-Κονταριωτίσσης Κατερίνης Αικατερίνη",
+    "publisher": "Ιερά Μονή Οσίου Εφραίμ του Σύρου-Κονταριωτίσσης Κατερίνης",
+    "code": "ΒΑ.58",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 84,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Ιωάννης ο Πρόδρομος",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "code": "ΒΑ.59",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 85,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Ιωάννης ο Πρόδρομος",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Μέσα Ποταμού",
+    "code": "ΒΑ.59.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 86,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέροντας μου Γαβριήλ Διονυσιάτης",
+    "author": "Μοναχός Θεόκλητος Διονυσιάτης",
+    "publisher": "Αστήρ",
+    "code": "ΒΑ.60",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 87,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέρων Αρσένιος ο σπηλαιώτης (1886-1983), Συνασκητής Φέροντος Ιωσήφ του Ησυχαστού",
+    "author": "Ιωσήφ Μ.Δ.",
+    "publisher": "Μέλισσα",
+    "code": "ΒΑ.61",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 88,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέρων Αρσένιος ο σπηλαιώτης (1886-1983), Συνασκητής Φέροντος Ιωσήφ του Ησυχαστού",
+    "author": "Ιωσήφ Μ.Δ.",
+    "publisher": "Μέλισσα",
+    "code": "ΒΑ.61.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 89,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέρων Αρσένιος ο σπηλαιώτης (1886-1983), Συνασκητής Φέροντος Ιωσήφ του Ησυχαστού",
+    "author": "Ιωσήφ Μ.Δ.",
+    "publisher": "Μέλισσα",
+    "code": "ΒΑ.61.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 90,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέρων Γερμανός Σταυροβουνιώτης (1906-1982)",
+    "author": "Αρχιμανδρίτου Αθανασίου ΚΑθηγουμένου Ι.Μ. Σταυροβουνίου",
+    "publisher": "Ιερά Μονή Σταυροβουνίου",
+    "code": "ΒΑ.62",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 91,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέρων Πορφύριος, Μαρτυρίες και εμπειρίες",
+    "author": "Κλείτου Ιωαννίδη",
+    "publisher": "Ιερά Μονή Αγίας Μαρίνας και Αγίου Ραφαήλ (Ξυλοτύμπου)",
+    "code": "ΒΑ.63",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 92,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Γέρων Χατζηγεώργης ο αθωνίτης (1809-1886)",
+    "author": "Γέροντος Παϊσίου Αγιορείτου",
+    "publisher": "Ιερού Ησυχαστήριου \"Ευαγγελιστής Ιωάννης ο Θεολόγος\" Σουρωτή Θεσαλλονίκης",
+    "code": "ΒΑ.64",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 93,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Μέγας Βασίλειος, Μέσα από τις επιστολές του",
+    "author": "Χωροεπισκόπου Σαλαμίνος Βαρνάβα",
+    "publisher": "",
+    "code": "ΒΑ.65",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 94,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Μέγας Εξόριστος",
+    "author": "Μοναχής Ολυμπιάδος Ντίτορα",
+    "publisher": "",
+    "code": "ΒΑ.66",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 95,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο μύστης της Θεώσεως",
+    "author": "Αρχιμανδρίτης Ιωαννίκιος Κοτσώνης",
+    "publisher": "Ι. Ησυχασαστηρίου \"Άγ. Γρηγόριος ο Παλαμάς\", Κουφάλια Θεσαλλονίκης",
+    "code": "ΒΑ.67",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 96,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Γέροντας Εφραίμ της Αριζόινας, Ο άγγελος της Αμερικής",
+    "author": "",
+    "publisher": "Ιεράς Μητροπόλεως Λεμεσού",
+    "code": "ΒΑ.68",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 97,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Γέροντας Εφραίμ της Αριζόινας, Ο άγγελος της Αμερικής",
+    "author": "",
+    "publisher": "Ιεράς Μητροπόλεως Λεμεσού",
+    "code": "ΒΑ.68.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 98,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος γέροντας μου Ιωσήφ ο Ησυχαστής",
+    "author": "Γέροντος Εφραιμ Φιλοθεΐτου",
+    "publisher": "Ιεράς Μονής Αγίου Αντωνίου Αριζόνας",
+    "code": "ΒΑ.69",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 99,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Θεοδόσιος του Κιέβου",
+    "author": "Αρχιμανδρίτου Τιμοθέου",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.70",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 100,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ένας Σύγχρονος Άγιος ο Όσιος Ιάνωβος (Τσαλίκης)",
+    "author": "",
+    "publisher": "Πατέρες Ιεράς Μονής Οσίου Δαυΐδ Γέροντος Λίμνη Εύβοιας",
+    "code": "ΒΑ.71",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 101,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ένας Σύγχρονος Άγιος ο Όσιος Ιάνωβος (Τσαλίκης)",
+    "author": "",
+    "publisher": "Πατέρες Ιεράς Μονής Οσίου Δαυΐδ Γέροντος Λίμνη Εύβοιας",
+    "code": "ΒΑ.71.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 102,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Νείλος ο Καλαβρός",
+    "author": "",
+    "publisher": "Ιερό Μετόχι Ευαγγελισμού της Θεοτόκου Ορμύλια",
+    "code": "ΒΑ.72",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 103,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Όσιος Νείλος ο Καλαβρός",
+    "author": "",
+    "publisher": "Ιερό Μετόχι Ευαγγελισμού της Θεοτόκου Ορμύλια",
+    "code": "ΒΑ.72.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 104,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Γέρων Ιωσήφ Βατοπαιδινός (1.7.1921-1.7.2009)",
+    "author": "Αρχιμανδρίτης Εφραίμ Βατοπαιδινός",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΒΑ.73",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 105,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Παπυλάκης, ο Όσιος Ιωακείμ ο Βατοπαιδινός ο εξ Ιθάκης (1786-1868)",
+    "author": "Γέρονος Ιωσήφ",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΒΑ.74",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 106,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Π. Αρσένιος, ο κατάδικος \"ΖΕΚ-18376\"",
+    "author": "Ορθόδοξου Θεολογικού Ινστιτούτου Αγίου Τύχωνος, Μόσχα",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.75",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 107,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο πατήρ Αρσένιος",
+    "author": "Ορθόδοξου Θεολογικού Ινστιτούτου Αγίου Τύχωνος, Μόσχα",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.75.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 108,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Π. Αρσένιος, ο κατάδικος \"ΖΕΚ-18376\"",
+    "author": "Ορθόδοξου Θεολογικού Ινστιτούτου Αγίου Τύχωνος, Μόσχα",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.75.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 109,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Π. Αρσένιος, μαρτυρίες",
+    "author": "Ορθόδοξου Θεολογικού Ινστιτούτου Αγίου Τύχωνος, Μόσχα",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.76",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 110,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Π. Αρσένιος, μαρτυρίες",
+    "author": "Ορθόδοξου Θεολογικού Ινστιτούτου Αγίου Τύχωνος, Μόσχα",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.76.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 111,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Στάρετς Γρηγόριος Θεοδωρόβιτς, ο άγγελος των φυλακισμένων",
+    "author": "",
+    "publisher": "Ιεράς Καλύβης Αγίου Χαραλάμπους Νέα Σκήτη, Άγιον Όρος",
+    "code": "ΒΑ.77",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 112,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Στάρετς Ιωνάς του Κιέβου, μαθητής του Οσίου Σεραφείμ του Σάρωφ",
+    "author": "",
+    "publisher": "Σταυροπηγιακή και Συνοδική Μονή Αγίου Συμεών του νέου Θεολόγου",
+    "code": "ΒΑ.78",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 113,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Οι Άγιοι στον πόλεμο και στην ειρήνη",
+    "author": "Ιωάννης Κωστώφ",
+    "publisher": "Αποστολική Διακονία",
+    "code": "ΒΑ.79",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 114,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Οι Δεκατρείς Οσιομάρτυρες της Μονής Καντάρας υπό των Λατίνων αναιρεθέντες",
+    "author": "",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.80",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 115,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Οι Δεκατρείς Οσιομάρτυρες της Μονής Καντάρας υπό των Λατίνων αναιρεθέντες",
+    "author": "",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΒΑ.80.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 116,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Όσιος Ανδρέας ο δια Χριστόν σαλός",
+    "author": "Μοναχού Ισαάκ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.82",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 117,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΒΑ.81",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 118,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Όσιος Δαβίδ, ο \"Γέρων\", ο εν Ευβοία, ο θαυματουργός",
+    "author": "",
+    "publisher": "Ιεράς Μονής Οσίου Δαβίδ, Λίμνη Εύβοιας",
+    "code": "ΒΑ.83",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 119,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Όσιος Ιγνάτιος Μπριαντσιανίνωφ. Ένα ησυχαστικό άνθος της Ορθόδοξης Ρώσσικης Εκλησίας",
+    "author": "Αρχιμανδρίτου Επιφανίου (Ευθυβούλου)",
+    "publisher": "Ορθόδοξο πνευματικό κέντρο Λεμεσού",
+    "code": "ΒΑ.84",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 120,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Βίος και πολιτεία των Αγίων πατέρων ημών Σάββα και Συμεών κτιτόρων της Ι.Μ. Χιλανδαρίου και φωτιστών των Σέρβων",
+    "author": "Αρχιμανδρίτου Ιουστίνου Πόποβιτς",
+    "publisher": "Το περιβόλι της Παναγίας",
+    "code": "ΒΑ.85",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 121,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Παΐσιος, Ο σύγχρονος Άγιος του 21ου αιώνα",
+    "author": "Ειρήνη Μαραγκού",
+    "publisher": "Καλοκάθη",
+    "code": "ΒΑ.86",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 122,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Παναής ο εκ Λύσης, Μαρτυρία και Μαρτυρίες",
+    "author": "π. Ανδρέα Αγαθοκλέους",
+    "publisher": "Ιερού Ησυχαστηρίου Αγίας Τριάδος, Μετόχι Ι.Μ. Μαχαιρά",
+    "code": "ΒΑ.87",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 123,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Παπα-Δημήτρης Γκαγκαστάθης (1902-1975)",
+    "author": "Στυλιανός Ν. Κεμεντζετζίδης",
+    "publisher": "Ορθρόδοξος Κυψέλη",
+    "code": "ΒΑ.88",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 124,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Πατήρ Πατέρων",
+    "author": "Αρχιμανδρίτου Ιωαννικίου",
+    "publisher": "Ιερού Ησυχαστηρίου Αγίου Γρηγορίου του Παλαμά Κουφάλια Θεσσαλονίκης",
+    "code": "ΒΑ.89",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 125,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Στάρετς Ιωσήφ",
+    "author": "Μητροπολίτης Νικοπόλεως Μελέτιος, Διάκονος Αλκίσων Μιχαήλ",
+    "publisher": "Ιεράς Μητροπόλεως Νικοπόλεως",
+    "code": "ΒΑ.90",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 126,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Στάρετς Παρθένιος",
+    "author": "Αρχιμανδρίτη Τιμοθέου, Καθηγουμένου Ιεράς Μονής Παρακλητηκού",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.91",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 127,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Στάρετς Παρθένιος",
+    "author": "",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.91.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 128,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Νεοφανής Άγιος της Ρωσικής εκκλησίας Σεραφείμ της Βίριτσα",
+    "author": "",
+    "publisher": "Ορθρόδοξος Κυψέλη",
+    "code": "ΒΑ.92",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 129,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΒΑ.93",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 130,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αγίου Νικοδήμου του Αγιορείτου, Συναξαριστής, Ιανουάριος- Φεβρουάριος, Απόδοση στη νεοελλινική",
+    "author": "",
+    "publisher": "Συνοδία Σπυρίδωνος Ιεομανάχου, Ιερά Καλύβη \"Άγιος Σπυρίδων Α΄\", Νέα Σκήτη Άγιον Όρος",
+    "code": "ΒΑ.94",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 131,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σύγχρονες αγιορείτικες μορφές, Δανιήλ Κατουνακιώτης",
+    "author": "Αρχιμανδρίτου Χερουβείμ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.95",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 132,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σύγχρονες αγιορείτικες μορφές, Ιγνάτιος ο πνευματικός",
+    "author": "Αρχιμανδρίτου Χερουβείμ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.96",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 133,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σύγχρονες αγιορείτικες μορφές, Ισαάκ Διονυσιάτης",
+    "author": "Αρχιμανδρίτου Χερουβείμ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.97",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 134,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σύγχρονες αγιορείτικες μορφές, Καλλίνικος ο Ησυχαστής",
+    "author": "Αρχιμανδρίτου Χερουβείμ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.98",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 135,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σύγχρονες αγιορείτικες μορφές, Σάββας ο πνευματικός",
+    "author": "Αρχιμανδρίτου Χερουβείμ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΒΑ.99",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 136,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Σχεδόν Άγιοι",
+    "author": "π. Τύχων Σβκούνωφ",
+    "publisher": "Εν πλω",
+    "code": "ΒΑ.100",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 137,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Το Συναξάρι του Αγίου Χαραλάμπους",
+    "author": "Θεοτέκνης Μοναχής",
+    "publisher": "Ιερά Μονή Αγίου Στεφάνου και Χαραλάμπους Μετεώρων",
+    "code": "ΒΑ.101",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 138,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Χατζηφουρέντζος: Ο άνθρωπος του Θεού από την Μηλιά Αμμοχώστου",
+    "author": "Αντώνης Γ. Αντωνίου",
+    "publisher": "Ιερής Καλύβης Αγίου Ιωάννη του Θεολόγου, Νέα Σκήτη Αγίου Όρους",
+    "code": "ΒΑ.102",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 139,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Χατζηφουρέντζος: Ο άνθρωπος του Θεού από την Μηλιά Αμμοχώστου",
+    "author": "Αντώνης Γ. Αντωνίου",
+    "publisher": "Ιερής Καλύβης Αγίου Ιωάννη του Θεολόγου, Νέα Σκήτη Αγίου Όρους",
+    "code": "ΒΑ.102.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 140,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Εγκώμιο στον Απόστολο Βαρνάβα",
+    "author": "Αλέξανδρος Μοναχός",
+    "publisher": "Ιερά Μητρόπολις Τριμυθούντος",
+    "code": "ΒΑ.103",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 141,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Εγκώμιο στον Απόστολο Βαρνάβα",
+    "author": "Αλέξανδρος Μοναχός",
+    "publisher": "Ιερά Μητρόπολις Τριμυθούντος",
+    "code": "ΒΑ.103.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 142,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Της ελεημοσύνης οι επώνυμοι",
+    "author": "",
+    "publisher": "Ιερά Μονή Συμβούλου",
+    "code": "ΒΑ.104",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 143,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Παρά τους πόδας των Αγίων",
+    "author": "Ιωσήφ Μ. Δ.",
+    "publisher": "Ορθρόδοξος Κόσμος",
+    "code": "ΒΑ.105",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 144,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αγίοι της Αμερικής",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μ. Ποταμού",
+    "publisher": "Άθως",
+    "code": "ΒΑ.106",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 145,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Μαρία η ψηλή",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μ. Ποταμού",
+    "publisher": "Άθως",
+    "code": "ΒΑ.107",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 146,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Μαρία η ψηλή",
+    "author": "Ιερά Μονή Τιμίου Προδρόμου Μ. Ποταμού",
+    "publisher": "Άθως",
+    "code": "ΒΑ.107.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 147,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "ΠαπαΧαράλαμπος Διονυσιάτης",
+    "author": "Ιωσήφ Μ. Δ.",
+    "publisher": "",
+    "code": "ΒΑ.108",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 148,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Άγιος Σάββας ο Νέος",
+    "author": "Χρυσή Ν Ζαΐρη",
+    "publisher": "",
+    "code": "ΒΑ.109",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 149,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Πατερικόν της νήσου Κύπρου",
+    "author": "Βλάσιος Μοναχός Σταυροβουνιώτης",
+    "publisher": "",
+    "code": "ΒΑ.110",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 150,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Πατερικόν της νήσου Κύπρου",
+    "author": "Βλάσιος Μοναχός Σταυροβουνιώτης",
+    "publisher": "",
+    "code": "ΒΑ.110.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 151,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Οι λογισμοί θερίζουν τη ζωή μας",
+    "author": "Βασίλης Αργυριάδης",
+    "publisher": "Εν πλω",
+    "code": "ΒΑ.111",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 152,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αρχιμανδρίτης Φιλόθεος Ζερβάκος (1884- 1980) Ηγούμενος Ιερά Μονή Λογγοβάρδας Πάρου: Βίος και Δράση-Συγγράμματα",
+    "author": "Αρχιμανδρίτης Τύχων Ανδρέου",
+    "publisher": "Ιερά Μητρόπολις Λεμεσού",
+    "code": "ΒΑ.112",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 153,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Μνήμη Αρχιεπισκόπου Κύπρου Κυπριανού του Νεομάρτυρος",
+    "author": "Νίκος Ορφανίδης",
+    "publisher": "",
+    "code": "ΒΑ.113",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 154,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος του αιώνα μας (Ο Όσιος Νεκτάριος Κεφαλάς)",
+    "author": "Σώτου Χονδροπούλου",
+    "publisher": "Καινούργια Γη",
+    "code": "ΒΑ.114",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 155,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Αρχιεπίσκοπος Κύπρου Κυπριανός, ο Μάρτυρας της Πίστεως και της Πατρίδος",
+    "author": "Πατέρες Ιεράς Μονής Μαχαιρά",
+    "publisher": "Ιεράς Βασιλικής και Σταυροπηγιακής Μονής Μαχαιρά",
+    "code": "ΒΑ.115",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 156,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Ο Άγιος Ταρσίζιος",
+    "author": "",
+    "publisher": "Ζωή",
+    "code": "ΒΑ.116",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 157,
+    "category": "ΒΙΟΙ ΑΓΙΩΝ ΚΑΙ ΓΕΡΟΝΤΩΝ",
+    "title": "Παιδομάρτυρες",
+    "author": "Π. Μ. Σωτήρχου",
+    "publisher": "Ορθόδοξος τύπος",
+    "code": "ΒΑ.117",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 162,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μακάριος ο αιγύπτιος, πνευματικές ομιλίες",
+    "author": "Μακάριος ο Αιγύπτιος",
+    "publisher": "Ιερά Μονή Παμ. Ταξιαρχών Αιγίου",
+    "code": "ΔΑ.1",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 163,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Αγιορείται Πατέρες και Αγιορείτικα",
+    "author": "Άγιος Παΐσιος Αγιορείτης",
+    "publisher": "Ι.Η. Ευαγγελιστής Ιωάννης ο Θεολόγος, Σουρωτή Θεσαλλονίκης",
+    "code": "ΔΑ.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 164,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Τυπική Διάταξις",
+    "author": "Άγιος Νείλος",
+    "publisher": "Ιεράς Βασιλικής και Σταυροπηγιακής Μονής Μαχαιρά",
+    "code": "ΔΑ.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 165,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Τυπική Διάταξις",
+    "author": "Άγιος Νείλος",
+    "publisher": "Ιεράς Βασιλικής και Σταυροπηγιακής Μονής Μαχαιρά",
+    "code": "ΔΑ.3.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 166,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Αθωνικά Μηνύματα",
+    "author": "Γέροντας Ιωσήφ",
+    "publisher": "Ιεράς Μεγίστης Μονής Βατοπαιδίου",
+    "code": "ΔΑ.4",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 167,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Αναστάσεως Ημέρα",
+    "author": "Άγιος Νικόλαος Βελιμίροβιτς",
+    "publisher": "",
+    "code": "ΔΑ.5",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 168,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Αόρατος Πόλεμος",
+    "author": "Άγιος Νικόδημος Αγιορείτης",
+    "publisher": "Νεκτάριος Παναγόπουλος",
+    "code": "ΔΑ.6",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 169,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Απάνθισμα επιστολών",
+    "author": "Όσιος Θεοφάνης ο έγκλειστος",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΔΑ.7",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 170,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Απάνθισμα πνευματικών μελετών",
+    "author": "Άγιος Νικόδημος Αγιορείτης",
+    "publisher": "Ορθόδοξος Κυψέλη",
+    "code": "ΔΑ.8",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 171,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Απόσταγμα πατερικής Σοφίας (από τα έργα του Συμεών του Νέου Θεολόγου)",
+    "author": "Αρχιμανδρίτου Πολύκαρπου Ι. Γιαννάρου",
+    "publisher": "Ιερά Μητρόπολης Θηβών και Λειβαδειάς",
+    "code": "ΔΑ.9",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 172,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ασκητικές Εμπειρίες Γ’",
+    "author": "Αγίος Ιγνάτιος Μπριαντσιανίνωφ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΔΑ.10",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 173,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Εκλογή Ψυχοφελών Διηγημάτων εκ των του Λειμωναρίου",
+    "author": "",
+    "publisher": "Ιερά Μητρόπολις Τριμυθούντος",
+    "code": "ΔΑ.11",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 174,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Εκλογή Ψυχοφελών Διηγημάτων εκ των του Λειμωναρίου",
+    "author": "",
+    "publisher": "Ιερά Μητρόπολις Τριμυθούντος",
+    "code": "ΔΑ.11.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 175,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Γεροντικό των αββάδων της Ερήμου",
+    "author": "Παπαντρέα Παπανικολάου",
+    "publisher": "",
+    "code": "ΔΑ.12",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 176,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Γεροντικόν: Σταλαγματιές από την Πατερική σοφία",
+    "author": "Ηγουμένης Ιεράς Μονής Οσίου Θεοδοσίου Θεοδώρα Χαμπάκη",
+    "publisher": "Ορθόδοξη Χριστιανική Αδελφότητα \"ΛΥΔΙΑ\"",
+    "code": "ΔΑ.13",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 177,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Γεροντικόν: Σταλαγματιές από την Πατερική σοφία",
+    "author": "Ηγουμένης Ιεράς Μονής Οσίου Θεοδοσίου Θεοδώρα Χαμπάκη",
+    "publisher": "Ορθόδοξη Χριστιανική Αδελφότητα \"ΛΥΔΙΑ\"",
+    "code": "ΔΑ.13.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 178,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Γεροντικόν: Σταλαγματιές από την Πατερική σοφία",
+    "author": "Ηγουμένης Ιεράς Μονής Οσίου Θεοδοσίου Θεοδώρα Χαμπάκη",
+    "publisher": "Ορθόδοξη Χριστιανική Αδελφότητα \"ΛΥΔΙΑ\"",
+    "code": "ΔΑ.13.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 179,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Γράμματα στη Ρωσία",
+    "author": "Άγιος Σωφρόνιος του Έσσεξ",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ",
+    "code": "ΔΑ.14",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 180,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Δε φτάνει μόνο η πίστη",
+    "author": "Άγιος Νικόλαος Βελιμίροβιτς",
+    "publisher": "Εν πλω",
+    "code": "ΔΑ.15",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 181,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.16",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 182,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Διδαχές από τον Άθωνα",
+    "author": "Γέροντας Ιωσήφ Βατοπαιδινός",
+    "publisher": "Το Άγιον Όρος",
+    "code": "ΔΑ.17",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 183,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Διονυσιάτικαι Διηγήσεις",
+    "author": "Μοναχός Λάζαρος Διονυσιάτης",
+    "publisher": "Ιερά Μονής Αγίου Διονυσίου (Άθως)",
+    "code": "ΔΑ.18",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 184,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Διονυσιάτικαι Διηγήσεις",
+    "author": "Μοναχός Λάζαρος Διονυσιάτης",
+    "publisher": "Ιερά Μονής Αγίου Διονυσίου (Άθως)",
+    "code": "ΔΑ.18.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 185,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Δοκιμασίες – Αρρώστιες",
+    "author": "Όσιος Πορφύριος – Παΐσιος",
+    "publisher": "",
+    "code": "ΔΑ.19",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 186,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Δοκιμασίες – Αρρώστιες",
+    "author": "Όσιος Πορφύριος – Παΐσιος",
+    "publisher": "",
+    "code": "ΔΑ.19.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 187,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Δοκιμασίες – Αρρώστιες",
+    "author": "Όσιος Πορφύριος – Παΐσιος",
+    "publisher": "",
+    "code": "ΔΑ.19.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 188,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί προσευχής, ερμηνεία στον Όσιο Νείλο τον Ασκητή",
+    "author": "Αρχιμανδρίτης Αιμιλιανός Σιμωνοπετρίτης",
+    "publisher": "Ίνδικτος",
+    "code": "ΔΑ.20",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 189,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.21",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 190,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Είπε Γέρων",
+    "author": "",
+    "publisher": "Αστήρ",
+    "code": "ΔΑ.22",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 191,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.23",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 192,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η άσκηση στη ζωή μας",
+    "author": "Αγίου Ισαάκ του Σύρου",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΔΑ.24",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 193,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η Θεομήτωρ",
+    "author": "Άγιος Νικόλαος Καβάσιλας",
+    "publisher": "Αποστολική Διακονία",
+    "code": "ΔΑ.25",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 194,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η οδός εις ουρανούς",
+    "author": "Όσιος Φιλόθεος Ζερβάκος",
+    "publisher": "Επτάλοφος",
+    "code": "ΔΑ.26",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 195,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η τέχνη της Σωτηρίας, ομιλίαι (Τόμος Β)",
+    "author": "Γέροντας Εφραίμ Φιλοθεΐτης",
+    "publisher": "Ιερά Μονή Φιλοθέου, Άγιον Όρος",
+    "code": "ΔΑ.27",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 196,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Θα σας πω…",
+    "author": "Άγιος Πορφύριος Καυσοκαλυβίτης",
+    "publisher": "Η Μεταμόρφωσις του Σωτήρος",
+    "code": "ΔΑ.28",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 197,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Θαυμαστά γεγονότα και συμβουλές του Γέροντος Πορφυρίου",
+    "author": "Ι.Η. Η Μεταμόρφωσις του Σωτήρος Μήλεσι",
+    "publisher": "Η Μεταμόρφωσις του Σωτήρος",
+    "code": "ΔΑ.29",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 198,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Θεία Λατρεία. Προσδοκία και Όρασις Θεού",
+    "author": "Αρχιμ. Αιμιλιανού Σιμωνοπετρίτου",
+    "publisher": "Ίνδικτος",
+    "code": "ΔΑ.30",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 199,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η Δύναμη της εξομολόγησης",
+    "author": "Όσιος Πορφύριος – Παΐσιος",
+    "publisher": "",
+    "code": "ΔΑ.31",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 200,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η Δύναμη της εξομολόγησης",
+    "author": "Όσιος Πορφύριος – Παΐσιος",
+    "publisher": "",
+    "code": "ΔΑ.31.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 201,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η Δύναμη της εξομολόγησης",
+    "author": "Όσιος Πορφύριος – Παΐσιος",
+    "publisher": "",
+    "code": "ΔΑ.31.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 202,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.32",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 203,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.33",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 204,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.34",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 205,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λειμωνάριον",
+    "author": "Ιωάννης Μόσχος",
+    "publisher": "Ιερά Μονή Σταυρονικήτα",
+    "code": "ΔΑ.35",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 206,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγια Καρδιάς",
+    "author": "Γερόντισσα Μακρίνα Βασσσοπούλου",
+    "publisher": "Ι.Μ. Παναγίας Οδηγήτριας, Πορταριά",
+    "code": "ΔΑ.36",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 207,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.37",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 208,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγοι Αγίου Μαξίμου Γραικού (Τόμος Α΄)",
+    "author": "Μάξιμος Τσυμπένκο/ Τιμόθεος Γκιμόν",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΔΑ.38",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 209,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγοι ασκητικοί: ερμηνεία στον Αββά Ησαΐα",
+    "author": "Αρχιμ. Αιμιλιανός Σιμωνοπετρίτης",
+    "publisher": "Ίνδικτος",
+    "code": "ΔΑ.39",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 210,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Κείμενα - Επιστολές Γέροντος Παϊσίου του Αγιορείτου",
+    "author": "Νικόλαος Α. Ζουρνατζόγλου",
+    "publisher": "Αγιοτόκος Καππαδοκία",
+    "code": "ΔΑ.40",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 211,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.41",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 212,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγοι Παρακλήσεως",
+    "author": "Γέροντας Ιωσήφ Βατοπαιδινός",
+    "publisher": "Καλύβη «Ευαγγελισμός της Θεοτόκου» Νέα Σκήτη",
+    "code": "ΔΑ.42",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 213,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγοι περί της αγωγής των παιδιών",
+    "author": "Άγιος Πορφύριος Καυσοκαλυβίτης",
+    "publisher": "Ιερά Μονή Χρυσοπηγής",
+    "code": "ΔΑ.43",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 214,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγος εις την Θεόσωμον ταφήν του Κυρίου",
+    "author": "Άγιος Επιφάνιος Κύπρου",
+    "publisher": "Ιερά Μονή Παρακλήτου",
+    "code": "ΔΑ.44",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 215,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μαρτυρίες προσκυνητών, Γέροντας Παΐσιος ο Αγιορείτης",
+    "author": "Νικόλαος Α. Ζουρνατζόγλου",
+    "publisher": "Αγιοτόκος Καππαδοκία",
+    "code": "ΔΑ.45",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 216,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μητερικόν (Τόμος Ά)",
+    "author": "Δημήτριος Γ. Τσάμης",
+    "publisher": "Αδελφότητα \"Η Αγία Μακρίνα\"",
+    "code": "ΔΑ.46",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 217,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μητερικόν (Τόμος 'Ε)",
+    "author": "Δημήτριος Γ. Τσάμης",
+    "publisher": "Ι.Μ. Ζωοδόχου πηγής, Χρυσοπηγής Χανιών",
+    "code": "ΔΑ.47",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 218,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μια στιγμή του Πάσχα. Η ζωή ενός ρώσσου ασκητού",
+    "author": "",
+    "publisher": "Ι. Καλύβη Αγ. Χαραλάμπους, Νέα Σκήτη",
+    "code": "ΔΑ.48",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 219,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μίλησα με τον Άγιο Νεκτάριο (Τόμος Α΄)",
+    "author": "Μανώλης Μελινός",
+    "publisher": "",
+    "code": "ΔΑ.49",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 220,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μοναζουσών Σύναξις",
+    "author": "Ιερομόναχος Δημήτριος Καββαδίας",
+    "publisher": "Επτάλοφος",
+    "code": "ΔΑ.50",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 221,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ο δρόμος προς την Βασιλεία των Ουρανών",
+    "author": "Άγιος Ιννοκέντιος",
+    "publisher": "Ιερά Μητρόπολις Νικοπόλεως",
+    "code": "ΔΑ.51",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 222,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ο Χριστός είναι το παν",
+    "author": "Άγιος Πορφύριος Καυσοκαλυβίτης",
+    "publisher": "Ιερά Μονή Χρυσοπηγής",
+    "code": "ΔΑ.52",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 223,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οι γκουρού, ο νέος και ο γέροντας Παΐσιος",
+    "author": "Διονύσιος Φαρασιώτης",
+    "publisher": "",
+    "code": "ΔΑ.53",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 224,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οικοδομώντας τον Ναό του Θεού μέσα μας και στους αδελφούς μας (Τόμος Ά)",
+    "author": "Άγιος Σωφρόνιος Σαχάρωφ",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΔΑ.54",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 225,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οικοδομώντας τον Ναό του Θεού μέσα μας και στους αδελφούς μας (Τόμος Β)",
+    "author": "Άγιος Σωφρόνιος Σαχάρωφ",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΔΑ.55",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 226,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οικοδομώντας τον Ναό του Θεού μέσα μας και στους αδελφούς μας (Τόμος Γ)",
+    "author": "Άγιος Σωφρόνιος Σαχάρωφ",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΔΑ.56",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 227,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.57",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 228,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.58",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 229,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Παραινέσεις προς Ολυμπιάδα",
+    "author": "Αγίου Γρηγορίου Θεολόγου και Ιωάννου του Χρυσοστόμου",
+    "publisher": "",
+    "code": "ΔΑ.59",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 230,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πατερικαί Μορφαί Νέας Σκήτης",
+    "author": "Γέροντας Ιωσήφ Βατοπαιδινός",
+    "publisher": "Το Άγιον Όρος",
+    "code": "ΔΑ.60",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 231,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πατερικό της Όπτινα",
+    "author": "Πέτρος Μπότσης",
+    "publisher": "",
+    "code": "ΔΑ.61",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 232,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.62",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 233,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί ελεημοσύνης, περί μετανοίας και διά τους πενθούντας",
+    "author": "Άγιος Ιωάννης ο Χρυσόστομος",
+    "publisher": "Ορθόδοξος κυψέλη",
+    "code": "ΔΑ.63",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 234,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί επιμελείας ψυχής",
+    "author": "Άγιος Νεκτάριος Πενταπόλεως",
+    "publisher": "Άθως",
+    "code": "ΔΑ.64",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 235,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί Ιερωσύνης Λόγοι Στ'",
+    "author": "Άγιος Ιωάννης ο Χρυσόστομος",
+    "publisher": "Ιερά σύνοδος της εκκλησίας της Κύπρου",
+    "code": "ΔΑ.65",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 236,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.66",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 237,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί της συνεχούς Μεταλήψεως των Αχράντων του Χριστού Μυστηρίων",
+    "author": "Άγιος Νικόδημος ο Αγιορείτης",
+    "publisher": "Μυριόβιβλος",
+    "code": "ΔΑ.67",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 238,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πνευματικό αλφάβητο",
+    "author": "Άγιος Δημήτριος του Ροστώφ",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΔΑ.68",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 239,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πνευματικοί διάλογοι",
+    "author": "Γέροντας Κλεόπας Ηλίε",
+    "publisher": "Ορθόδοξος Κυψέλη",
+    "code": "ΔΑ.69",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 240,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ποιμαντική",
+    "author": "Άγιος Νεκτάριος",
+    "publisher": "Νεκτάριος Παναγόπουλος",
+    "code": "ΔΑ.70",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 241,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οι προφητείες",
+    "author": "Άγιος Κοσμάς ο Αιτωλός",
+    "publisher": "Εκδοτική Θεσσαλονίκης",
+    "code": "ΔΑ.71",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 242,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οσίου Φιλοθέου Ζερβάκου: Πως εγνώρισα τον Άγιον Νεκτάριον Πενταπόλεως",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "Επτάλοφος",
+    "code": "ΔΑ.72",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 243,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οσίου Φιλοθέου Ζερβάκου: Πως εγνώρισα τον Άγιον Νεκτάριον Πενταπόλεως",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "Επτάλοφος",
+    "code": "ΔΑ.72.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 244,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Τα ευρεθέντα ασκητικά",
+    "author": "Όσιος Ισαάκ ο Σύρος",
+    "publisher": "Ιερό Παντοκρατορινό κελλί Αγίου Γεωργίου Φανερωμένου, Άγιον Όρος",
+    "code": "ΔΑ.73",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 245,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Το Γνώθι σαυτόν",
+    "author": "Άγιος Νεκτάριος Πενταπόλεως",
+    "publisher": "ΑΘΩΣ",
+    "code": "ΔΑ.74",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 246,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Φιλοκαλία των Ρώσων Νηπτικών. (Όσιος Σεραφείμ του Σάρωφ)",
+    "author": "Πέτρου Μπότση",
+    "publisher": "",
+    "code": "ΔΑ.75",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 247,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Χειραγωγία στην πνευματική ζωή",
+    "author": "Όσιος Θεοφάνης ο Έγκλειστος",
+    "publisher": "Ιερά Μονή Παρακλήτου",
+    "code": "ΔΑ.76",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 248,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.77",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 249,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Επιστολές & Ποιήματα",
+    "author": "Όσιος Ιωσήφ Ησυχαστής",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΔΑ.78",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 250,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Επιστολές & Ποιήματα",
+    "author": "Όσιος Ιωσήφ Ησυχαστής",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΔΑ.78.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 251,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Μυσταγωγία προσευχής κατά τον γέροντα Ιωσήφ Βατοπαιδινό",
+    "author": "Αρχιμ. Εφραίμ Βατοπαιδινός",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΔΑ.79",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 252,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Με πόνο και αγάπη για τον σύγχρονο άνθρωπο (Λόγοι Α΄)",
+    "author": "Άγιος Παΐσιος ο Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον Ευαγγελιστής Ιωάννης ο Θεολόγος, Βασιλικά Θεσσαλονίκης",
+    "code": "ΔΑ.80",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 253,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πνευματική αφύπνιση (Λόγοι Β΄)",
+    "author": "Άγιος Παΐσιος ο Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον Ευαγγελιστής Ιωάννης ο Θεολόγος, Βασιλικά Θεσσαλονίκης",
+    "code": "ΔΑ.81",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 254,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πνευματικός Αγώνας (Λόγοι Γ΄)",
+    "author": "Άγιος Παΐσιος ο Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον Ευαγγελιστής Ιωάννης ο Θεολόγος, Βασιλικά Θεσσαλονίκης",
+    "code": "ΔΑ.82",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 255,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Οικογενειακή ζωή (Λόγοι Δ΄)",
+    "author": "Άγιος Παΐσιος ο Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον Ευαγγελιστής Ιωάννης ο Θεολόγος, Βασιλικά Θεσσαλονίκης",
+    "code": "ΔΑ.83",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 256,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Πάθη και αρετές (Λόγοι Ε΄)",
+    "author": "Άγιος Παΐσιος ο Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον Ευαγγελιστής Ιωάννης ο Θεολόγος, Βασιλικά Θεσσαλονίκης",
+    "code": "ΔΑ.84",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 257,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί προσευχής (Λόγοι ΣΤ΄)",
+    "author": "Άγιος Παΐσιος ο Αγιορείτης",
+    "publisher": "Ιερόν Ησυχαστήριον Ευαγγελιστής Ιωάννης ο Θεολόγος, Βασιλικά Θεσσαλονίκης",
+    "code": "ΔΑ.85",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 258,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ευεργετινός (Τόμος Α΄)",
+    "author": "",
+    "publisher": "Το περιβόλη της Παναγίας",
+    "code": "ΔΑ.86",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 259,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ευεργετινός (Τόμος Α΄)",
+    "author": "",
+    "publisher": "Το περιβόλη της Παναγίας",
+    "code": "ΔΑ.86.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 260,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ευεργετινός (Τόμος Β΄)",
+    "author": "",
+    "publisher": "Το περιβόλη της Παναγίας",
+    "code": "ΔΑ.87",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 261,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ευεργετινός (Τόμος Γ΄)",
+    "author": "",
+    "publisher": "Το περιβόλη της Παναγίας",
+    "code": "ΔΑ.88",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 262,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ευεργετινός (Τόμος Δ΄)",
+    "author": "",
+    "publisher": "Το περιβόλη της Παναγίας",
+    "code": "ΔΑ.89",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 263,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Ανθολόγιον θαυμάτων",
+    "author": "Άγιος Πορφύριος Καυσοκαλυβίτης",
+    "publisher": "Η Μεταμόρφωσις του Σωτήρος",
+    "code": "ΔΑ.90",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 264,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Περί προσευχής",
+    "author": "Άγιος Σωφρόνιος (Σαχάρωφ)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΔΑ.91",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 265,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.92",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 266,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η ευλογία του πόνου και ο πόνος της αγάπης",
+    "author": "Μοναχός Μωυσής Αγιορείτης",
+    "publisher": "Τήνος",
+    "code": "ΔΑ.93",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 267,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Επιστολαί",
+    "author": "Άγιος Θεόδωρος ο Στουδίτης",
+    "publisher": "Ορθόδοξος κυψέλη",
+    "code": "ΔΑ.94",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 268,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Γέροντας Σωφρόνιος ο θεολόγος του ακτίστου Φωτός",
+    "author": "Πρακτικά διορθόδοξου επιστημονικού συνενδρίου",
+    "publisher": "Ιερά Μεγίστη Μονή Βατοπαιδίου",
+    "code": "ΔΑ.95",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 269,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.96",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 270,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Το μυστήριο της χριστιανικής ζωής",
+    "author": "Άγιος Σωφρόνιος ο Αθωνίτης",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΔΑ.97",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 271,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Το μέγα Γεροντικόν (τόμος Α΄)",
+    "author": "",
+    "publisher": "",
+    "code": "ΔΑ.98",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 272,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Απόηχοι των λόγων του γέροντος Σωφρονίου",
+    "author": "Αρχιμ. Ζαχαρία (Ζάχαρου)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΔΑ.99",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 273,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Η ελεημοσύνη, η καρδιά της αρετής",
+    "author": "Άγιος Ιωάννης ο Χρυσόστομος",
+    "publisher": "Ορθόδοξος χριστιανική αδελφότης Λυδία",
+    "code": "ΔΑ.100",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 274,
+    "category": "ΔΙΔΑΧΕΣ ΑΓΙΩΝ",
+    "title": "Λόγος στον Προφήτη Ιωνά και για την μετάνοια των Νινευϊτών",
+    "author": "Όσιος Εφραίμ ο Σύρος",
+    "publisher": "Ενωμένη Ρωμηοσύνη",
+    "code": "ΔΑ.101",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 282,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Αδιαλλείπτως προσεύχεσθε",
+    "author": "Δ. Παναγόπουλου",
+    "publisher": "Βιβλιοπωλείο Νεκτάριος Παναγόπουλος",
+    "code": "ΣΘ.Α.1",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 283,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Αναβάσεις",
+    "author": "Αρχιμ. Ευσέβιος Βίττης",
+    "publisher": "Αποστολική Διακονία Ελλάδος",
+    "code": "ΣΘ.Α.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 284,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ανάλεκτα (περί του όντως όντος και των όντων) (Τόμος Α΄)",
+    "author": "Νίκος Ι. Νικολαΐδης",
+    "publisher": "Π. Πουρνάρα",
+    "code": "ΣΘ.Α.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 285,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.4",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 286,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Αποφθέγματα και ανέκδοτα από τον εκκλησιαστικό χώρο",
+    "author": "Πέτρος Μπότσης",
+    "publisher": "",
+    "code": "ΣΘ.Α.5",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 287,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Γενναίοι και Αθλοφόροι",
+    "author": "Αρχιμ. Γερβάσιος Ραπτόπουλος",
+    "publisher": "Ορθόδοξη ιεραποστολική αδελφότητα \"Η Οσία Ξένη\"",
+    "code": "ΣΘ.Α.6",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 288,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Γνωριμία με τις γιορτές μας",
+    "author": "Παπασταύρου Αγαθαγγέλου",
+    "publisher": "",
+    "code": "ΣΘ.Α.7",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 289,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Γρηγόριος ο Θεολόγος μέσα από το συγγραγικό του έργο",
+    "author": "Χωροεπίσκοπος Σαλαμίνος Βαρνάβας",
+    "publisher": "",
+    "code": "ΣΘ.Α.8",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 290,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Γρηγόριος ο Θεολόγος μέσα από το συγγραγικό του έργο",
+    "author": "Χωροεπίσκοπος Σαλαμίνος Βαρνάβας",
+    "publisher": "",
+    "code": "ΣΘ.Α.8.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 291,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.9",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 292,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.10",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 293,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.11",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 294,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Διήλθεν ευεργετών και ιώμενος",
+    "author": "Χωροεπίσκοπος Σαλαμίνος Βαρνάβας",
+    "publisher": "",
+    "code": "ΣΘ.Α.12",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 295,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.13",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 296,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Εκπλρηωμένες προφητείες του Κοσμά του Αιτωλού",
+    "author": "Μιχάηλ Γ. Τρίτος",
+    "publisher": "Ι.Μ.Μ. Βατοπαιδίου",
+    "code": "ΣΘ.Α.14",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 297,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ευαγγέλιο και Ζωή οι παραβολές",
+    "author": "Χωροεπίσκοπος Τριμυθούντος Βασίλειος",
+    "publisher": "",
+    "code": "ΣΘ.Α.15",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 298,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Εφόδιον Ορθοδοξίας",
+    "author": "Πρωτοπρ. Αντώνιος Αλεβιζοπούλου",
+    "publisher": "Αποστολική Διακονία",
+    "code": "ΣΘ.Α.16",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 299,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Εφόδιον Ορθοδοξίας",
+    "author": "Πρωτοπρ. Αντώνιος Γ. Αλεβιζόπουλος",
+    "publisher": "Αποστολική Διακονία",
+    "code": "ΣΘ.Α.16.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 300,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ζωής Χορηγός",
+    "author": "Π.John W.Oliver",
+    "publisher": "Nάμα",
+    "code": "ΣΘ.Α.17",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 301,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.18",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 302,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η δρόσος του Πνεύματος",
+    "author": "Π.Β Πάσχου",
+    "publisher": "Αστήρ",
+    "code": "ΣΘ.Α.19",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 303,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η εκκλησία του Χριστού",
+    "author": "Χωρεπίσκοπος Σαλαμίνος Βαρνάβας",
+    "publisher": "",
+    "code": "ΣΘ.Α.20",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 304,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.21",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 305,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η Θεογεννήτρια",
+    "author": "Ιερομόναχου Κοσμά",
+    "publisher": "",
+    "code": "ΣΘ.Α.22",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 306,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η Θεοτόκος",
+    "author": "Αρχιμ. Ιωάννου Κωστώφ",
+    "publisher": "Αγ. Ιωάννης ο Δαμασκηνός",
+    "code": "ΣΘ.Α.23",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 307,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η θριαμβεύουσα εκκλησία",
+    "author": "Χωρεπίσκοπος Σαλαμίνος Βαρνάβας",
+    "publisher": "",
+    "code": "ΣΘ.Α.24",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 308,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η κραυγή μου προς σε ελθέτω",
+    "author": "Αρχιμανδρίτης Αστέριος Σ. Χατζηνικολάου",
+    "publisher": "Σωτήρ",
+    "code": "ΣΘ.Α.25",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 309,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η Μεταμόρφωση του Κυρίου στους τρεις συνοπτικούς και στην ορθόδοξη ερμηνευτική παράδοση",
+    "author": "Αρχιμανδρίτης Χαρίτων Εγκλειστριώτης",
+    "publisher": "Ιερά μονή Κύκκου",
+    "code": "ΣΘ.Α.26",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 310,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.27",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 311,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.28",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 312,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η συμβολή της εκκλησιαστικής μουσικής στο ποιμαντικό έργο της εκκλησίας",
+    "author": "Χριστόδουλου Β. Βασιλειάδη",
+    "publisher": "Αγία Ταϊσία",
+    "code": "ΣΘ.Α.29",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 313,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η Υπαπαντή του Σωτήρος Χριστού",
+    "author": "Παναγιώτης Λ. Λιασής",
+    "publisher": "",
+    "code": "ΣΘ.Α.30",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 314,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Θέματα Πατερικής Θεολογίας",
+    "author": "Νίκος Ι. Νικολαΐδης",
+    "publisher": "Μέλισσα",
+    "code": "ΣΘ.Α.31",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 315,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Θέματα Πατερικής Θεολογίας",
+    "author": "Νίκος Ι. Νικολαΐδης",
+    "publisher": "Μέλισσα",
+    "code": "ΣΘ.Α.31.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 316,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Καταφιλήσω",
+    "author": "Mητροπολίτης Αττικής και Μεγαρίδος Νικόδημος",
+    "publisher": "Σπορά",
+    "code": "ΣΘ.Α.32",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 317,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Καύση Καρδιάς",
+    "author": "Ιερομονάχου Αθανασίου Σιμωνοπετρίτου",
+    "publisher": "Πνευματικό κέντρο “Άγιος Αρσένιος”",
+    "code": "ΣΘ.Α.33",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 318,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Κυριακάτικα ευαγγγελικά μηνύματα μιας αληθινά χαρούμενης ζωής",
+    "author": "Αρχιμανδρίτης Αθανάσιος Σ. Μακρυγιάννης",
+    "publisher": "",
+    "code": "ΣΘ.Α.34",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 319,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Κυριακοδρόμιο, σχόλια σε ευαγγελικές περικοπές",
+    "author": "Μ.Ματθαίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.35",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 320,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Κυριακοδρόμιο, σχόλια σε ευαγγελικές περικοπές",
+    "author": "Μ.Ματθαίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.35.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 321,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.36",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 322,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Λειτουργικά Κηρύγματα",
+    "author": "Αρχιμ. Αδαμάντιος Δ. Αποστολόπουλος",
+    "publisher": "Νεκτάριος Παναγόπουλος",
+    "code": "ΣΘ.Α.37",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 323,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Λόγος εις τον Μακάριον και Θεοδέγμονα τάφον",
+    "author": "Ιερομόναχος Ιουστίνος",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΣΘ.Α.38",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 324,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Μαθητεία στον Άγιο Νικόδημο (διασκευή των Πνευματικών Γυμνασμάτων του Αγ. Νικοδήμου)",
+    "author": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΣΘ.Α.39",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 325,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Μικρή συμβολή στη σύγχρονη χριστιανική ζωή",
+    "author": "Πρεσβύτερος Γεώργιος Σ. Κουγιουμτζόγλου",
+    "publisher": "Ιερό Κελλί Αγ. Νικολάου Μπουραζέρη",
+    "code": "ΣΘ.Α.40",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 326,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.41",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 327,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Μυστικές αναβάσεις",
+    "author": "Π.Μ. Σωτήρχος",
+    "publisher": "Τήνος",
+    "code": "ΣΘ.Α.42",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 328,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Απόστολος Παύλος και μοναχισμός",
+    "author": "Ιερά Μονή Παναγίας Τροοδιτίσσης",
+    "publisher": "Ιερά Μονή Παναγίας Τροοδιτίσσης",
+    "code": "ΣΘ.Α.43",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 329,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.44",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 330,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Νυν πάντα πεπλήρωται φωτός",
+    "author": "Αναστασίου Αρχιεπισκόπου Τιράνων και πάσης Αλβανίας",
+    "publisher": "Μαΐστρος",
+    "code": "ΣΘ.Α.45",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 331,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.46",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 332,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η πνευματική ζωή του ιερέως",
+    "author": "Μητρόπολη Καλαμαριάς",
+    "publisher": "Μητρόπολη Καλαμαριάς",
+    "code": "ΣΘ.Α.47",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 333,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.48",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 334,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ο ιερέας εν τοις έργοις αυτού",
+    "author": "Αρχιμ. Διονυσίου Κυκκώτη",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Κύκκου",
+    "code": "ΣΘ.Α.49",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 335,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ο ιερέας εν τοις έργοις αυτού",
+    "author": "Αρχιμ. Διονυσίου Κυκκώτη",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Κύκκου",
+    "code": "ΣΘ.Α.49.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 336,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.50",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 337,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.51",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 338,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ο παραβολικός λόγος του Κυρίου (Τόμος Α')",
+    "author": "Αρχιμανδρίτης Χριστόφορος Τσιάκκας",
+    "publisher": "Ιερά Μονή Τροοδίτισσας",
+    "code": "ΣΘ.Α.52",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 339,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ο παραβολικός λόγος του Κυρίου (Τόμος Β')",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδίτισσας",
+    "code": "ΣΘ.Α.52.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 340,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Παύλος ο πυρσός της αγάπης",
+    "author": "Ξενοφών Λαζάρου",
+    "publisher": "Επιφανίου",
+    "code": "ΣΘ.Α.53",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 341,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.54",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 342,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Οι λογισμοί και η αντιμετώπιση τους",
+    "author": "Ιερομάναχος Βενέδικτος Αγιορείτης",
+    "publisher": "Συνοδία Σπυρίδωνος ιερομονάχου, Νέα Σκήτη Άγιον Όρος",
+    "code": "ΣΘ.Α.55",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 343,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ορθόδοξη Χριστιανική Κατήχηση",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Α.56",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 344,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ορθοδοξία και λαϊκές δοξασίες",
+    "author": "Ι.Μ. Χατζηφώτη",
+    "publisher": "Ελληνικά Γράμματα",
+    "code": "ΣΘ.Α.57",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 345,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Παραμυθητική Θεολογία",
+    "author": "Π.Αδαμάντιου Αυγουστίδη",
+    "publisher": "Δομή",
+    "code": "ΣΘ.Α.58",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 346,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πατερικές εμπειρίες",
+    "author": "Αρχ. Νικήτα Εμμ. Βουτυρά",
+    "publisher": "Γνωριμία",
+    "code": "ΣΘ.Α.59",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 347,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πατερικές εμπειρίες",
+    "author": "Αρχ. Νικήτα Εμμ. Βουτυρά",
+    "publisher": "Γνωριμία",
+    "code": "ΣΘ.Α.59.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 348,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Περί Σημείων και Θαυμάτων",
+    "author": "Ευδοκία Μοναχή Ζωοδοχοπηγιώτισσα",
+    "publisher": "",
+    "code": "ΣΘ.Α.60",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 349,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πατερικόν Κυριακοδρόμιο Τόμος 'Α",
+    "author": "Μητροπολίτης Τρίκκης και Σταγών Διονύσιος",
+    "publisher": "",
+    "code": "ΣΘ.Α.61",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 350,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πέτρος Ζ'",
+    "author": "Μητροπολίτης Γουινέας Γεώργιος",
+    "publisher": "",
+    "code": "ΣΘ.Α.62",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 351,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.63",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 352,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.64",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 353,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.65",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 354,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Προσευχή: Ανάσταση Ψυχής",
+    "author": "Αρχιμανδρίτης Βασίλειος Μπακογιάννης",
+    "publisher": "",
+    "code": "ΣΘ.Α.66",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 355,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Προσκύνησος και διά της καρδίας",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδίτισσας",
+    "code": "ΣΘ.Α.67",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 356,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Προσκύνησος και διά της καρδίας",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδίτισσας",
+    "code": "ΣΘ.Α.67.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 357,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.68",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 358,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.69",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 359,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.70",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 360,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ανέστη Χριστος, η δοκιμασία του Λογικού",
+    "author": "Φώτης Κόντογλου",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Α.71",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 361,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Τα Ιερά Μυστήρια της Εκκλησίας",
+    "author": "Γεώργιου Γ. Ψαλτάκη",
+    "publisher": "",
+    "code": "ΣΘ.Α.72",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 362,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.73",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 363,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το Αγιομαρκάκι",
+    "author": "Γεωργή Διλμπόη",
+    "publisher": "Λογοτεχνικός Όμιλος Χίου",
+    "code": "ΣΘ.Α.74",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 364,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το ήθος της εκκλησίας",
+    "author": "Μητροπολίτης Λεμεσού Αθανάσιος, Αρχιμανδρίτης Ελισσαίος καθηγούμενος ΙΜ Σίμωνος Πέτρα",
+    "publisher": "Παγκύπριο Ορθόδοξο Πνευματικό Κέντρο \"Άγιος Αρσένιος\"",
+    "code": "ΣΘ.Α.75",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 365,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το ήθος της εκκλησίας",
+    "author": "Μητροπολίτης Λεμεσού Αθανάσιος, Αρχιμανδρίτης Ελισσαίος καθηγούμενος ΙΜ Σίμωνος Πέτρα",
+    "publisher": "Παγκύπριο Ορθόδοξο Πνευματικό Κέντρο \"Άγιος Αρσένιος\"",
+    "code": "ΣΘ.Α.75.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 366,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.76",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 367,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το όχι και το ναι του Θεού στην προσευχή",
+    "author": "Βενέδικτος Ιερομόναχος Αγιορείτης",
+    "publisher": "Νέα Σκήτη Αγίου Όρους",
+    "code": "ΣΘ.Α.77",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 368,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το όχι και το ναι του Θεού",
+    "author": "Βενέδικτος Ιερομόναχος Αγιορείτης",
+    "publisher": "Νέα Σκήτη Αγίου Όρους",
+    "code": "ΣΘ.Α.77.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 369,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.78",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 370,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το Συναξάρρι των κρυφών ονείρων",
+    "author": "Γιωργή Θ. Πρίντζιπα",
+    "publisher": "Τέρτιος",
+    "code": "ΣΘ.Α.79",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 371,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το Συναξάρρι των κρυφών ονείρων",
+    "author": "Γιωργή Θ. Πρίντζιπα",
+    "publisher": "Εκδόσεις Επέκταση",
+    "code": "ΣΘ.Α.79.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 372,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το σφράγισμα του Χριστού",
+    "author": "Επισκόπου Καρπασίας Χριστοφόρου",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Α.80",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 373,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το σφράγισμα του Χριστού",
+    "author": "Επισκόπου Καρπασίας Χριστοφόρου",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Α.80.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 374,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.81",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 375,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.82",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 376,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος Γραφίδα",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΣΘ.Α.83",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 377,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος Γραφίδα",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΣΘ.Α.83.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 378,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος Γραφίδα 3",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "Ιερά Μονή Λογγαβάρδας",
+    "code": "ΣΘ.Α.84",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 379,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος Γραφίδα 3",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "Ιερά Μονή Λογγαβάρδας",
+    "code": "ΣΘ.Α.84.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 380,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος γραφίδα 4",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "Ιεράς Μονής Ζωοδόχου Πηγής Λογγοβάρδας",
+    "code": "ΣΘ.Α.85",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 381,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος γραφίδα 4",
+    "author": "Αρχιμ. Τύχων Ανδρέου",
+    "publisher": "Ιεράς Μονής Ζωοδόχου Πηγής Λογγοβάρδας",
+    "code": "ΣΘ.Α.85.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 382,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος Γραφίδα ΧΙ",
+    "author": "Αρχιμ Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΣΘ.Α.86",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 383,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φιλόθεος Γραφίδα ΧΙ",
+    "author": "Αρχιμ Τύχων Ανδρέου",
+    "publisher": "",
+    "code": "ΣΘ.Α.86.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 384,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φρίξον ήλιε…!",
+    "author": "Αρχ. Βασίλειος Μπαγκογιάννης",
+    "publisher": "Τέρτιος",
+    "code": "ΣΘ.Α.87",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 385,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Φωνή αύρας λεπτής",
+    "author": "Μητροπολίτης Μεσογαίας και Λαυρεωτικής Νικόλαος",
+    "publisher": "Εν πλω",
+    "code": "ΣΘ.Α.88",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 386,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η βυζαντινή κληρονομιά στην ορθόδοξη εκκλησία",
+    "author": "π. Ιωάννου Μέγιεντορφ",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Α.89",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 387,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.90",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 388,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.91",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 389,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.92",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 390,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Χριστός Γεννάται, Δοξάσατε.",
+    "author": "Π.Ν.Τρεμπέλας",
+    "publisher": "Αδελφότης Θεολόγων «ο Σωτήρ»",
+    "code": "ΣΘ.Α.93",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 391,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η εκκλησία προσευχόμενη",
+    "author": "π. Αλέξανδρος Σμέμαν",
+    "publisher": "Ακρίτας",
+    "code": "ΣΘ.Α.94",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 392,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Άγιος Νεκτάριος",
+    "author": "Α. Ζαχαρίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.95",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 393,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Άγιος Νεκτάριος",
+    "author": "Α. Ζαχαρίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.95.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 394,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Τα ινδάλματα της αλήθειας και η άτραπος επί τα εκείσε",
+    "author": "Ανδρέα Ζαχαρίου",
+    "publisher": "Ανδρέα Ζαχαρίου",
+    "code": "ΣΘ.Α.96",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 395,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.97",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 396,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Διήρχετο δια των σπορίμων (Τόμος Α΄)",
+    "author": "Παύλος Μουκταρούδης",
+    "publisher": "Ιερά Μητρόπολη Λεμεσού",
+    "code": "ΣΘ.Α.98",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 397,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Διήρχετο δια των σπορίμων (Τόμος Β΄)",
+    "author": "Παύλος Μουκταρούδης",
+    "publisher": "Ιερά Μητρόπολη Λεμεσού",
+    "code": "ΣΘ.Α.98.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 398,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Άνθρωπος ο στόχος του Θεού",
+    "author": "Αρχιμανδρίτης Ζαχαρίας (Ζάχαρου)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΣΘ.Α.99",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 399,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το χάραγμα του Χριστού στην καρδιά του ανθρώπου",
+    "author": "Αρχιμανδρίτης Ζαχαρίας (Ζάχαρου)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΣΘ.Α.100",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 400,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πλατυσμός της καρδιάς",
+    "author": "Αρχιμανδρίτης Ζαχαρίας (Ζάχαρου)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΣΘ.Α.101",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 401,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ο κρυπτός της καρδιάς άνθρωπος",
+    "author": "Αρχιμανδρίτης Ζαχαρίας (Ζάχαρου)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΣΘ.Α.102",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 402,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Αίσθησις ζωής αθανάτου",
+    "author": "Αρχιμανδρίτης Εφραίμ Καθηγούμενος Ιεράς Μεγίστης Μονής Βατοπαιδίου",
+    "publisher": "",
+    "code": "ΣΘ.Α.103",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 403,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η ορθόδοξη πίστη",
+    "author": "Σταύρος Σ. Φωτίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.104",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 404,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Η ορθόδοξη πίστη",
+    "author": "Σταύρος Σ. Φωτίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.104.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 405,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Εορτοδρόμιο",
+    "author": "Α. Ζαχαρίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.105",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 406,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Εορτοδρόμιο",
+    "author": "Α. Ζαχαρίου",
+    "publisher": "Ιερά Μητρόπολη Τριμυθούντος",
+    "code": "ΣΘ.Α.105",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 407,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Αδιαλλείπτως προσεύχεσθε",
+    "author": "Ίκαρος Πετρίδης",
+    "publisher": "Ιερά Μονή Αρχαγγέλου Μιχαήλ Μονάγρι Λεμεσού",
+    "code": "ΣΘ.Α.106",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 408,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Οψόμεθα τον Θεόν καθώς εστί",
+    "author": "Αρχιμανδρίτης Ζαχαρίας (Σαχάρωφ)",
+    "publisher": "Ιερά Μονή Τιμίου Προδρόμου Έσσεξ Αγγλίας",
+    "code": "ΣΘ.Α.107",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 409,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Επί την λυχνίαν",
+    "author": "Μητροπολίτης Κορωνείας Παντελεήμων Καθρεπτίδης",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Α.108",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 410,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Το εκούσιο πάθος. Αγάπη - Ελευθερία - Ανάστασις",
+    "author": "Αρχιμ. Δανιήλ Γ. Αεράκη",
+    "publisher": "",
+    "code": "ΣΘ.Α.109",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 411,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πριν και μετά το Πάσχα",
+    "author": "Π. Φιλόθεος Φάρος",
+    "publisher": "Ακρίτα",
+    "code": "ΣΘ.Α.110",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 412,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Δόγμα και Ζωή στην Ορθόδοξη Εκκλησία",
+    "author": "Θεολογικό Σεμινάριο Ιεράς Αρχιεπισκοπής 2008",
+    "publisher": "Ιερά Αχιεπισκοπή Κύπρου",
+    "code": "ΣΘ.Α.111",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 413,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.112",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 414,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Αγνότης, άθλημα ή ουτοπία",
+    "author": "Πρωτοπρεσβύτερος Βασίλειος Ακριβόπουλος",
+    "publisher": "",
+    "code": "ΣΘ.Α.113",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 415,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Άγγελοτόκος έρημος",
+    "author": "Π.Β. Πάσχου",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Α.114",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 416,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Α.115",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 417,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ψήγματα",
+    "author": "Μητροπολίτης Κορωνείας Παντελεήμων Καθρεπτίδης",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Α.116",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 418,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Ανατομία Οικογενιακών Θεμάτων",
+    "author": "",
+    "publisher": "Ενωμένη Ρωμηοσύνη",
+    "code": "ΣΘ.Α.117",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 419,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Α. ΘΕΟΛΟΓΙΚΑ - ΕΚΚΛΗΣΙΑΣΤΙΚΑ",
+    "title": "Πρεσβεία Θερμή. Ομιλίες στις παρακλήσεις της Παναγίας",
+    "author": "Αρχιμ. Ιωκαείμ",
+    "publisher": "",
+    "code": "",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 427,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Γιατί ο θάνατος και πέραν του τάφου;",
+    "author": "Νίκου Ι.Νικολαΐδη",
+    "publisher": "Λυδία",
+    "code": "ΣΘ.Β.1",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 428,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Γιατί ο θάνατος και πέραν του τάφου;",
+    "author": "Νίκου Ι.Νικολαΐδη",
+    "publisher": "Λυδία",
+    "code": "ΣΘ.Β.1.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 429,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Γιατί ο πόνος και η θλίψις",
+    "author": "Ιερομόναχος Βενεδίκτος Αγιορείτης",
+    "publisher": "Συνοδία Σπυρίδωνος Ιεομανάχου, Ιερά Καλύβη \"Άγιος Σπυρίδων Α΄\", Νέα Σκήτη Άγιον Όρος",
+    "code": "ΣΘ.Β.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 430,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Γιατί τα μνημόσυνα;",
+    "author": "Νίκου Ι.Νικολαΐδη",
+    "publisher": "Λυδία",
+    "code": "ΣΘ.Β.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 431,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Ειπέ μοι...",
+    "author": "Αναστάριος Σωτηρίου Τζαβάρας",
+    "publisher": "",
+    "code": "ΣΘ.Β.4",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 432,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.5",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 433,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η Γλώσσα του Θεού",
+    "author": "Francis S. Collins",
+    "publisher": "Παπαζήση",
+    "code": "ΣΘ.Β.6",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 434,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.7",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 435,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η Ζωή Πριν από τον Θάνατο",
+    "author": "Αρχιμ. Χριστόφορος Τσιάκκας",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Β.8",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 436,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η Ζωή Πριν από τον Θάνατο",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Β.8.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 437,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Το πένθος",
+    "author": "Π. Φιλόθεος Φάρος",
+    "publisher": "Ακρίτας",
+    "code": "ΣΘ.Β.9",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 438,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η μεταστορφή μου στην Ορθοδοξία",
+    "author": "Επισκόπου Ναζιανζού Παύλου ντε Μπαγιεστέρ",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΣΘ.Β.10",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 439,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η μεταστορφή μου στην Ορθοδοξία",
+    "author": "Επισκόπου Ναζιανζού Παύλου ντε Μπαγιεστέρ",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΣΘ.Β.10.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 440,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η πορεία μου προς την Ορθοδοξία",
+    "author": "Αρχιμ. Πλακίδα Deseille",
+    "publisher": "Ακρίτας",
+    "code": "ΣΘ.Β.11",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 441,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η πρόκλησις του πόνου και των θλίψεων",
+    "author": "Ιερομόναχος Βενεδίκτος Αγιορείτης",
+    "publisher": "Συνοδία Σπυρίδωνος Ιεομανάχου, Νέα Σκήτη Άγιον Όρος",
+    "code": "ΣΘ.Β.12",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 442,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Η φαντασία ως ψυχική-πνευματική ασθένεια και η θεραπεία της",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Β.13",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 443,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Από καρδιάς ...",
+    "author": "Ελευθέριος Γ. Ελευθεριάδης",
+    "publisher": "Εν πλω",
+    "code": "ΣΘ.Β.14",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 444,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Θάνατος... η πορεία προς την αιωνιότητα",
+    "author": "Νίκου Π. Αργύρη",
+    "publisher": "",
+    "code": "ΣΘ.Β.15",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 445,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.16",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 446,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.17",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 447,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Μελέτη Θανάτου",
+    "author": "Στέλιου Ράμφου",
+    "publisher": "Κέδρος",
+    "code": "ΣΘ.Β.18",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 448,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.19",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 449,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.20",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 450,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.21",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 451,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Πορεία και συνάντηση",
+    "author": "Anthony Bloom",
+    "publisher": "Ακρίτας",
+    "code": "ΣΘ.Β.22",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 452,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.23",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 453,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.24",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 454,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Προς τίνα απελευσόμεθα;",
+    "author": "Ιερομονάχου Αθανασίου Σιμωνοπετρίτου",
+    "publisher": "Ορθόδοξο Πνευματικό Κέντρο \"Άγιος Αρσένιος\"",
+    "code": "ΣΘ.Β.25",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 455,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Τι γίνεται μετά το θάνατο;",
+    "author": "Γ.Β. Μελέτης",
+    "publisher": "Ζωής",
+    "code": "ΣΘ.Β.26",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 456,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Το μυστήριο του θανάτου",
+    "author": "Νικολάου Π. Βασιλειάδη",
+    "publisher": "Αδελφότητος Θεολόγων “Ο Σωτήρ”",
+    "code": "ΣΘ.Β.27",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 457,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Πώς θα σωθούμε",
+    "author": "Μοναχός Αγάπιος Λάνδος",
+    "publisher": "Ιερά Μονή Παρακλήτου, Ωρωπός Αττικής",
+    "code": "ΣΘ.Β.28",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 458,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Ευεργετικές οι θλίψεις στην ζωή μας",
+    "author": "",
+    "publisher": "Ορθόδοξος κυψέλη",
+    "code": "ΣΘ.Β.29",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 459,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Εκεί που δεν αποκαλύπτεται ο Θεός...",
+    "author": "Επίσκοπος Καρπασιας Χριστόφορος",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Β.30",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 460,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Εκεί που δεν φαίνεται ο Θεός",
+    "author": "Μητροπολίτης Μεσογαίας και Λαυρεωτικής Νικόλαος",
+    "publisher": "Ιερά Μητρόπολις Μεσογαίας και Λαυρεωτικής",
+    "code": "ΣΘ.Β.31",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 461,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Εκεί που δεν φαίνεται ο Θεός",
+    "author": "Μητροπολίτης Μεσογαίας και Λαυρεωτικής Νικόλαος",
+    "publisher": "Ιερά Μητρόπολις Μεσογαίας και Λαυρεωτικής",
+    "code": "ΣΘ.Β.31.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 462,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.32",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 463,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Β.33",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 464,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Φως μέσα από τα κάγκελα",
+    "author": "Φρανκ και Ραχήλ Άτγουντ",
+    "publisher": "Ι.Μ. Μαχαιρά – Άθως",
+    "code": "ΣΘ.Β.34",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 465,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Φως μέσα από τα κάγκελα",
+    "author": "Φρανκ και Ραχήλ Άτγουντ",
+    "publisher": "Ι.Μ. Μαχαιρά – Άθως",
+    "code": "ΣΘ.Β.34.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 466,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Κρίση Συνείδησης",
+    "author": "Ρέυμοντ Φράντς",
+    "publisher": "Μυριόβιβλος",
+    "code": "ΣΘ.Β.35",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 467,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Β. ΥΠΑΡΞΙΑΚΑ - ΠΙΣΤΗ - ΔΥΣΚΟΛΙΕΣ",
+    "title": "Τι είναι ο παράδεισος",
+    "author": "Επίσκοπος Κερνίτζης και Καλαβρύτων Ηλίας Μηνιάτης",
+    "publisher": "Εκκλησιαστικό ίδρυμα \"Ο Ευαγγελιστής Μάρκος\"",
+    "code": "ΣΘ.Β.36",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 475,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "300 φωτεινές πρακτικές σκέψεις για συνειδητή εσωτερική πνευματική ζωή",
+    "author": "Aρχιμ. Τιμοθέου Παπαμιχαήλ",
+    "publisher": "Ορθόδοξος Κυψέλη",
+    "code": "ΣΘ.Γ.1",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 476,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Αναζητώντας την αλήθεια",
+    "author": "Νικολάος Μαυρομάγουλος",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΣΘ.Γ.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 477,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Αναζητώντας την αλήθεια",
+    "author": "Νικολάος Μαυρομάγουλος",
+    "publisher": "Ιερά Βασιλική και Σταυροπηγιακή Μονή Μαχαιρά",
+    "code": "ΣΘ.Γ.2.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 478,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ένας λαβωμένος άγγελος",
+    "author": "Νικήτα Θ. Θεοδωρίδη",
+    "publisher": "Ιεράς γυναικείας κοινοβιακής μονής \"Άγιος Θεοδόσιος ο Κοινοβιάρχης\"",
+    "code": "ΣΘ.Γ.3",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 479,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Άνθρωπος που δεν είναι ταπεινός δεν μπορεί να αγαπήσει",
+    "author": "Μητροπολίτου Σισανίου και Σιατίστης Παύλος",
+    "publisher": "Εν πλω",
+    "code": "ΣΘ.Γ.4",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 480,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.5",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 481,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Γεννημένοι για τη χαρά",
+    "author": "Μητροπολίτου Σισανίου και Σιατίστης Παύλος",
+    "publisher": "Εν πλω",
+    "code": "ΣΘ.Γ.6",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 482,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.7",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 483,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Δεν έχουμε άλλο δρόμο από την αγάπη!",
+    "author": "Μητροπολίτης Σισανίου και Σιατίστης Παύλος",
+    "publisher": "Εν πλω",
+    "code": "ΣΘ.Γ.8",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 484,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.9",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 485,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Διψώντας για τον Θεό",
+    "author": "Ματθαίος Γκάλλατιν",
+    "publisher": "Η μεταμόρφωσις του Σωτήρος",
+    "code": "ΣΘ.Γ.10",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 486,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Εκκλησία και κόσμος",
+    "author": "Γεωργίου Π. Πατρώνου",
+    "publisher": "Αποστολική Διακονία",
+    "code": "ΣΘ.Γ.11",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 487,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ελευθερία",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.12",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 488,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Εσχατολογία και Ηθική",
+    "author": "Ιεροδιάκονος Παύλος Yazigi",
+    "publisher": "",
+    "code": "ΣΘ.Γ.13",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 489,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ένας κόσμος που μεταβάλλεται",
+    "author": "Μιχαλάκη Ι. Μαραθεύτη",
+    "publisher": "Όμιλος Πνευματικής Ανανεώσεως",
+    "code": "ΣΘ.Γ.14",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 490,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ζωηφόρος Κοινωνία",
+    "author": "Σταύρος Σ. Φωτίου",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Γ.15",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 491,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ζωηφόρος Κοινωνία",
+    "author": "Σταύρος Σ. Φωτίου",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Γ.15.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 492,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ζωντανή ορθοδοξία στον σύγχρονο κόσμο",
+    "author": "Andrew Walker – Κώστας Καρράς",
+    "publisher": "Εστία",
+    "code": "ΣΘ.Γ.16",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 493,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η αγάπη είναι απλή μα θέλει κόπο",
+    "author": "π. Θεμιστοκλή Μουρτζανού",
+    "publisher": "Αρχονταρίκι",
+    "code": "ΣΘ.Γ.17",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 494,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η αγάπη της καρδιάς και η αγάπη της λογικής",
+    "author": "Επίσκοπος Καρπασίας Χριστόφορος",
+    "publisher": "Επισκοπή Καρπασίας",
+    "code": "ΣΘ.Γ.18",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 495,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η αξία και σημασία της μελέτης της Αγίας Γραφής στη διακονία του Ιερέως",
+    "author": "Πρακτικά δευτέρου και τρίτου ενιαυσίου ιερατικού συνεδρίου Ιεράς Μητροπόλεως νέας Κρήνης και Καλαμαριάς \"Ιερωσύνη και Εκκλησιαστική Διακονία\"",
+    "publisher": "",
+    "code": "ΣΘ.Γ.19",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 496,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η αποκάλυψη της ζωής μου",
+    "author": "Μιράντα Συμεωνίδου",
+    "publisher": "",
+    "code": "ΣΘ.Γ.20",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 497,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η αποκάλυψη της ζωής μου",
+    "author": "Μιράντα Συμεωνίδου",
+    "publisher": "",
+    "code": "ΣΘ.Γ.20.2",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 498,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η εκκλησία στο σύγχρονο κόσμο",
+    "author": "Σταύρος Σ. Φωτίου",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Γ.21",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 499,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η θέωσις ως σκοπός της ζωής του ανθρώπου",
+    "author": "Αρχιμ. Γεώργιος Καθηγούμενος Ιεράς Μονής Οσίου Γρηγορίου",
+    "publisher": "Ιερά Μονή Οσίου Γρηγορίου",
+    "code": "ΣΘ.Γ.22",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 500,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η νηστεία που σώζει",
+    "author": "Ιερά Μονή Τροοδιτίσσης",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Γ.23",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 501,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η ορθοδοξία μπροστά στις προκλήσεις του σύγχρονου κόσμου",
+    "author": "Κωνσταντίνος Β. Σκουτέρης-Σταύρος Σ. Φωτίου-Μοναχός Μωυσής-Γιώργος Κυθραιώτης",
+    "publisher": "Ορθόδοξο Πνευματικό κέντρο Αγίου Γεωργίου Μακρή",
+    "code": "ΣΘ.Γ.24",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 502,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.25",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 503,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.26",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 504,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η προσευχή ως μέσον θεώσεως",
+    "author": "Ιερά Μονή Τροοδιτίσσης",
+    "publisher": "Ιερά Μονή Τροοδιτίσσης",
+    "code": "ΣΘ.Γ.27",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 505,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.28",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 506,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ήθος Άηθες",
+    "author": "π. Φιλόθεος Φάρος",
+    "publisher": "Ακρίτας",
+    "code": "ΣΘ.Γ.29",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 507,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.30",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 508,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ημερολόγιο",
+    "author": "π. Αλέξανδρος Σμέμαν",
+    "publisher": "Ακρίτας",
+    "code": "ΣΘ.Γ.31",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 509,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Θεία κοινωνία η σωτηρία",
+    "author": "Κ.Γ. Παπαδημητρακόπουλος",
+    "publisher": "Φωτοδότες",
+    "code": "ΣΘ.Γ.32",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 510,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.33",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 511,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.34",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 512,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ιεραποστολή",
+    "author": "Ηλία Α. Βουλγαράκη",
+    "publisher": "Αρμός",
+    "code": "ΣΘ.Γ.35",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 513,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Ιεροπραξίες της εκκλησίας μας που όλους μας ενδιαφέρουν",
+    "author": "Πρεσβύτερος Γεώργιος Σ. Κουγιουμτζόγλου",
+    "publisher": "",
+    "code": "ΣΘ.Γ.36",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 514,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Η παρουσία του Θεού μέσα στο σύμπαν",
+    "author": "Αρχιμ. Επιφάνιος Χατζηγιάγκου",
+    "publisher": "Ορθόδοξος Κυψέλη",
+    "code": "ΣΘ.Γ.37",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 515,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.38",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 516,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Μαρτυρίες Ζωής (Τόμος 3ος)",
+    "author": "Μητροπολίτης Κένυας Μακάριος Τηλλυρίδης",
+    "publisher": "",
+    "code": "ΣΘ.Γ.39",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 517,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Μαρτυρίες Ζωής: Το φως και η ελπίδα του Χριστού βασιλεύει στην Αφρική (Τόμος 2ος)",
+    "author": "Μητροπολίτης Κένυας Μακάριος Τηλλυρίδης",
+    "publisher": "",
+    "code": "ΣΘ.Γ.40",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 518,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.41",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 519,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Οικογένεια: Βασικές της Λειτουργίες",
+    "author": "",
+    "publisher": "Σχολή Γονέων Ιεράς Αρχιεπισκοπής Κύπρου",
+    "code": "ΣΘ.Γ.42",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 520,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Οικογενειακές υποθέσεις",
+    "author": "",
+    "publisher": "Ιερά Μητρόπολη Πειραιώς",
+    "code": "ΣΘ.Γ.43",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 521,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Παγκοσμιοποίηση και Ορθόδοξη παράδοση",
+    "author": "Πρεσβύτερου Γεράσιμου Ζαμπέλη",
+    "publisher": "Ενοριακό Πνευματικό Κέντρο Ι. Ναού Ευαγγελιστρίας Λευκάδος",
+    "code": "ΣΘ.Γ.44",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 522,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Παρεμβάσεις στη σύγχρονη κοινωνία (Τόμος Α΄)",
+    "author": "Αρχιμ. Iερόθεος Σ. Βλάχος",
+    "publisher": "Ιερά Μονή Γενεθλίου της Θεοτόκου",
+    "code": "ΣΘ.Γ.45",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 523,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Πότε «εμψυχούται» το ανθρώπινο έμβρυο;",
+    "author": "Νικόλαος Παν. Βασιλειάδη",
+    "publisher": "Σωτήρ",
+    "code": "ΣΘ.Γ.46",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 524,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Επίσκςψη σ΄ένα μοναστήρι της Παναγίας",
+    "author": "",
+    "publisher": "Ευρυμάθεια",
+    "code": "ΣΘ.Γ.47",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 525,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "Στη φυλακή με τον Άγιο Παΐσιο",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.48",
+    "status": "Διαθέσιμο",
+    "hasTitle": true
+  },
+  {
+    "row": 526,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.49",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 527,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.50",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 528,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.51",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 529,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.52",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 530,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.53",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 531,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.54",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  },
+  {
+    "row": 532,
+    "category": "ΕΡΓΑ ΣΥΓΧΡΟΝΩΝ ΘΕΟΛΟΓΩΝ / Γ. ΚΟΙΝΩΝΙΚΑ",
+    "title": "",
+    "author": "",
+    "publisher": "",
+    "code": "ΣΘ.Γ.55",
+    "status": "Διαθέσιμο",
+    "hasTitle": false
+  }
+];
+    const STATS = {
+  "totalRecords": 504,
+  "titledRecords": 424,
+  "uniqueTitles": 353,
+  "categories": 5,
+  "generatedDate": "05/07/2026"
+};
+
+    const els = {
+      grid: document.getElementById('bookGrid'),
+      search: document.getElementById('searchInput'),
+      category: document.getElementById('categoryFilter'),
+      clear: document.getElementById('clearFilters'),
+      count: document.getElementById('resultCount'),
+      empty: document.getElementById('emptyState'),
+      chips: document.getElementById('categoryChips'),
+      csv: document.getElementById('downloadCsv'),
+      showMissing: document.getElementById('showMissingTitles'),
+      statRecords: document.getElementById('statRecords'),
+      statTitles: document.getElementById('statTitles'),
+      statUnique: document.getElementById('statUnique'),
+      statCategories: document.getElementById('statCategories')
+    };
+
+    const normalize = (value) => String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('el-GR');
+
+    const escapeHtml = (value) => String(value || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+
+    const categories = [...new Set(BOOKS.map(book => book.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'el'));
+
+    function init() {
+      els.statRecords.textContent = STATS.totalRecords.toLocaleString('el-GR');
+      els.statTitles.textContent = STATS.titledRecords.toLocaleString('el-GR');
+      els.statUnique.textContent = STATS.uniqueTitles.toLocaleString('el-GR');
+      els.statCategories.textContent = STATS.categories.toLocaleString('el-GR');
+
+      categories.forEach(category => {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+        els.category.appendChild(option);
+      });
+
+      const counts = categories.map(category => [category, BOOKS.filter(book => book.category === category).length]);
+      els.chips.innerHTML = counts.map(([category, count]) => `
+        <span class="chip"><strong>${escapeHtml(count)}</strong> ${escapeHtml(category)}</span>
+      `).join('');
+
+      els.search.addEventListener('input', render);
+      els.category.addEventListener('change', render);
+      els.showMissing.addEventListener('change', () => {
+        document.body.classList.toggle('show-empty', els.showMissing.checked);
+        render();
+      });
+      els.clear.addEventListener('click', () => {
+        els.search.value = '';
+        els.category.value = '';
+        els.showMissing.checked = false;
+        document.body.classList.remove('show-empty');
+        render();
+        els.search.focus();
+      });
+      els.csv.addEventListener('click', downloadCsv);
+
+      render();
+    }
+
+    function getFilteredBooks() {
+      const q = normalize(els.search.value);
+      const category = els.category.value;
+      const showMissing = els.showMissing.checked;
+
+      return BOOKS.filter(book => {
+        if (!showMissing && !book.hasTitle) return false;
+        if (category && book.category !== category) return false;
+        if (!q) return true;
+
+        const haystack = normalize([
+          book.title,
+          book.author,
+          book.publisher,
+          book.code,
+          book.category,
+          book.status
+        ].join(' '));
+
+        return haystack.includes(q);
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredBooks();
+      els.count.textContent = `${filtered.length.toLocaleString('el-GR')} αποτελέσματα`;
+
+      els.empty.classList.toggle('show', filtered.length === 0);
+      els.grid.innerHTML = filtered.map(book => {
+        const missingClass = book.hasTitle ? '' : ' empty-title';
+        const title = book.hasTitle ? escapeHtml(book.title) : 'Χωρίς τίτλο στο Excel';
+        const titleClass = book.hasTitle ? 'title' : 'title missing';
+        return `
+          <article class="card${missingClass}">
+            <div class="card-top">
+              <span class="code">${escapeHtml(book.code || '—')}</span>
+              <span class="status">${escapeHtml(book.status)}</span>
+            </div>
+            <h2 class="${titleClass}">${title}</h2>
+            <div class="meta">
+              <div><b>Συγγραφέας / Επιμέλεια / Μετάφραση</b>${escapeHtml(book.author || '—')}</div>
+              <div><b>Εκδόσεις</b>${escapeHtml(book.publisher || '—')}</div>
+            </div>
+            <div class="category">${escapeHtml(book.category || 'Χωρίς κατηγορία')}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function csvEscape(value) {
+      const text = String(value || '');
+      return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    }
+
+    function downloadCsv() {
+      const rows = getFilteredBooks().map(book => [
+        book.title,
+        book.author,
+        book.publisher,
+        book.code,
+        book.category,
+        book.status
+      ]);
+      const header = ['Τίτλος', 'Συγγραφέας/Επιμέλεια/Μετάφραση', 'Εκδόσεις', 'Ταξινομικός', 'Κατηγορία', 'Κατάσταση'];
+      const csv = [header, ...rows].map(row => row.map(csvEscape).join(',')).join('\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'library-catalog.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    init();
+  </script>
+</body>
+</html>
